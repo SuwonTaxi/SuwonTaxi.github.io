@@ -1,0 +1,193 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'"><link rel=icon href="data:,"><title>수원택시 · 영통구 공개 베타 18</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;color:#f6faff;background:#132232;font:600 14px "Segoe UI","Malgun Gothic",sans-serif;user-select:none;--gold:#ffce61;--line:1px solid #cce4ff38}
+canvas{display:block}
+body>canvas{position:fixed;inset:0}
+aside,footer,header,#speed,#toast,nav,#income,#commands{position:absolute}
+aside,header,#toast,nav,#income,#commands{background:linear-gradient(132deg,#121f2df2,#101926dd);border:var(--line);border-radius:15px;box-shadow:0 5px 22px #10152033;backdrop-filter:blur(10px)}
+header{top:20px;left:22px;width:257px;padding:14px 17px;display:grid;grid-template-columns:46px 1fr;align-items:center;column-gap:12px}
+small{font-size:11px;letter-spacing:1.7px;color:var(--gold);font-weight:800}
+h2{margin:3px 0;font-size:22px;line-height:1.24}
+b{color:var(--gold)}
+#hint{font-size:13px;color:#e4edf5;grid-column:1/-1;padding-top:10px;margin-top:9px;border-top:var(--line);display:flex;justify-content:space-between}
+#guide{border-radius:50%;width:46px;height:46px;background:var(--gold);color:#0a1825;display:grid;place-items:center;font:900 31px Arial}
+aside{bottom:25px;left:23px;overflow:hidden;cursor:pointer;transform-origin:left bottom;scale:.93}
+#area{padding:10px 12px;text-align:center;font-size:13px;letter-spacing:1px}
+#speed{bottom:53px;right:26px;text-align:right;text-shadow:0 2px 8px black}
+strong{font:italic 800 68px Arial}
+#income{top:22px;left:50%;transform:translateX(-50%);display:flex;gap:14px;align-items:center;padding:12px 20px;font-size:14px;font-variant-numeric:tabular-nums}
+#money{padding-left:15px;border-left:var(--line)}
+nav{display:flex;right:22px;top:20px;align-items:center;padding:5px;gap:3px}
+button{border:none;background:transparent;font:inherit;color:inherit;cursor:pointer;padding:9px;border-radius:9px;font-size:13px;display:flex;align-items:center;gap:6px}
+button:hover,button:focus-visible{background:#ffffff24}
+button.active{color:var(--gold);background:#ffce6115}
+kbd{font:600 11px "Segoe UI";display:inline-grid;place-items:center;border:var(--line);padding:1px 5px;min-width:21px;min-height:20px;border-radius:5px;background:#ffffff13}
+footer{bottom:0;left:0;width:100%;text-align:center;padding:15px;font-size:13px;text-shadow:0 1px 3px #000;pointer-events:none}
+#toast{top:22%;left:50%;transform:translateX(-50%);padding:12px 18px}
+#commands{top:82px;right:22px;width:272px;padding:20px 22px;background:#091520f7}
+#commands p{display:flex;justify-content:space-between;margin:12px 0;font-size:13px}
+#commands small{letter-spacing:.75px}#commands hr{border:0;border-top:var(--line)}
+body.cabin #speed{display:none}body.cabin aside{scale:.78}
+body.look header,body.look nav,body.look #income,body.look #speed,body.look aside{display:none}
+body.look footer{background:linear-gradient(transparent,#0b1627aa);padding:25px 0 17px}
+#startHelp{position:absolute;bottom:22px;right:23px;display:flex;align-items:center;gap:10px;padding:11px 15px;background:#0a1622d9;border-radius:12px;border:var(--line);font-size:13px}
+body.look #startHelp,body.driving #startHelp{display:none}
+@media(max-width:1030px){#income{display:none}nav,header{scale:.84;transform-origin:top right}header{transform-origin:top left}aside,body.cabin aside{scale:.65}#startHelp{scale:.85;transform-origin:right bottom}}
+@media(max-width:690px){nav,header{scale:.68}aside,body.cabin aside{scale:.52}button{padding:6px}button kbd{display:none}#startHelp{display:none}}
+#credit{position:absolute;right:8px;bottom:4px;color:#f9fbff;background:#091420ce;font-size:11px;padding:3px 7px;border-radius:5px}#credit a{color:inherit}#startHelp{bottom:38px}
+body.wide aside{bottom:50%;left:50%;transform:translate(-50%,50%);scale:1;z-index:2;max-width:95vw}
+body.wide #map{width:min(78vh,82vw);height:min(78vh,82vw)}
+#commands{z-index:3;max-height:78vh;overflow:auto}
+header{width:281px}
+#dest{font-size:19px;white-space:nowrap}
+#speed{bottom:88px}
+body.wide #map{width:min(81vh,90vw);height:min(81vh,90vw)}
+@media(max-width:1120px){#income{display:none}}
+#credit{display:flex;align-items:center;gap:9px;line-height:1.5;flex-wrap:wrap;justify-content:flex-end;max-width:94vw}
+#credit button{font-size:11px;color:var(--gold);padding:1px 4px}
+#sources{background:#101e2c;color:#e9f2fc;border:var(--line);width:min(520px,91vw);max-height:84vh;overflow:auto;border-radius:19px;padding:23px 27px;line-height:1.72;font-weight:400;box-shadow:0 15px 65px #08121fc0}
+#sources::backdrop{background:#080f1aa3}
+#sources a{color:#94dfed;text-underline-offset:3px}
+#sources h3{font-size:15px;margin:13px 0 3px;color:#ffd274}#sources p{margin:4px 0;font-size:13px}
+#sources button{background:#ffcf69;color:#11202b;float:right;padding:7px 16px}
+#sources section{border-top:1px solid #ffffff23;margin-top:14px}
+#sources .get{color:#ffda86;display:inline-block;font-size:13px;font-weight:700}
+@media(max-width:645px){#credit{gap:3px;font-size:10px}#credit button{font-size:10px}}
+#lampHud{position:fixed;display:flex;align-items:center;gap:6px;left:22px;top:149px;background:#0b1624e8;border:var(--line);padding:10px 14px;border-radius:12px;font-size:13px;box-shadow:0 3px 12px #08162447}
+#lampHud i{width:12px;height:12px;border-radius:50%;background:#364251}
+#lampTxt{padding-left:5px;white-space:nowrap}
+[hidden],#lampHud[hidden],body.look #lampHud,body.wide #lampHud {display:none!important}
+#credit{background:#081320e8;z-index:4;font-size:12px}#credit #quality{color:#a0dcff}
+#income{top:23px;left:47%}#commands{width:310px}
+#receipt,#splash{position:fixed;left:50%;top:37%;transform:translate(-50%,-50%);width:min(410px,90vw);border:var(--line);background:linear-gradient(128deg,#101f2ffe,#102535f5);box-shadow:0 15px 50px #07112355;border-radius:18px;padding:25px 29px;z-index:7;line-height:1.55}
+#splash{top:46%}#splash h2{margin-top:8px;font-size:29px}
+#status,#tripStats{font-size:13px;color:#c5d6e6;font-weight:500}
+#splash:after{content:'';display:block;border-radius:4px;height:3px;background:linear-gradient(to right,#ffd574,transparent,#ffd574);background-size:200%;animation:progress 1.9s linear infinite}
+@keyframes progress{to{background-position:200%}}
+#paid{font-size:38px;letter-spacing:-1px;color:#69edd1;margin:7px 0}
+#receipt div{display:flex;gap:9px;margin-top:20px}#receipt button{padding:10px 15px;border:var(--line)}#replay{background:#ffd064;color:#0b1d2f}
+#receipt small{color:#66edd1}#credit a:hover{color:#ffd064}#credit span{color:#c8d7e4}
+#toast{z-index:3}#sources{width:min(540px,94vw)}#sources a{display:inline-block;margin:4px 3px}
+#sources h2{margin-bottom:13px}#sources section{margin-top:10px}
+@media(max-width:1120px){#income{display:flex;left:46%;scale:.85;transform-origin:left top}#climate{display:none}#money{padding:0;border:none}}
+@media(max-width:880px){#income{left:22px;transform:none;top:108px;padding:7px 12px}#lampHud{top:146px}nav{scale:.76}#credit{font-size:10px}}
+@media(max-width:690px){#credit{gap:3px}#income{top:94px}nav{top:9px;right:9px;scale:.72}aside{bottom:58px}}
+
+body:is(.wide,.university13,.station8,.preview7,.look) #lanes25{display:none!important}@media(max-width:820px){#lanes25{display:none!important}}#curb25e{margin:14px -5px 12px;padding:13px;border-radius:10px;background:#1a3040}#curb25e strong{color:#ffd276;font-size:15px}#curb25e p{color:#dfebf2;line-height:1.55;margin:7px 0 10px}#curb25e div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}#beacon25f{grid-column:1/-1}#curb25e button{background:#284856;color:#e4f6fc;display:block;border:1px solid #476673;padding:8px;flex:1;font-size:13px}#curb25e button:hover{background:#396174}#curb25e #repair25e{width:100%;background:#ffcf6c;color:#1b2530;margin:6px 0 8px}#curb25e small{font-size:11px;letter-spacing:0;color:#b6cad4}#commands{z-index:9}
+#commands{z-index:50!important;max-height:calc(100vh - 104px)!important;overflow-y:auto}#commands:not([hidden])~#releaseStarts{visibility:hidden}
+
+#commands{z-index:50!important;max-height:calc(100vh - 104px)!important;overflow-y:auto}#commands:not([hidden])~#releaseStarts{visibility:hidden}#credit>a{pointer-events:auto}#commands a:focus-visible{outline:2px solid #ffcf73}
+</style><style>#courses{position:fixed;display:flex;gap:5px;left:50%;transform:translateX(-50%);bottom:56px;padding:5px;border-radius:13px;background:#0a1829e6;overflow-x:auto;max-width:64vw;scrollbar-width:thin}#courses button{white-space:nowrap;font:600 13px Malgun Gothic,sans-serif;color:#d8e5eb;padding:9px 10px;border:1px solid transparent;background:transparent;border-radius:9px;cursor:pointer}#courses .on{background:#ffcb62;color:#192737}#courses button:hover{border-color:#ffcb62}body.driving #courses{opacity:.48}body.driving #courses:hover{opacity:1}body.look #courses,body.wide #courses,body:has(#receipt:not([hidden])) #courses{display:none}body.cabin aside{scale:.88}#area{font-size:12px;letter-spacing:0}#credit a{pointer-events:auto}#credit{gap:7px}body.wide aside{scale:1}#startHelp{bottom:110px}@media(max-width:1320px){#courses{max-width:57vw;bottom:44px}#courses button{font-size:12px;padding:7px 5px}body.cabin aside,aside{scale:.7}}@media(max-width:890px){#courses{left:auto;right:12px;transform:none;max-width:60vw;bottom:68px}}</style><style>
+#fieldNote{position:fixed;top:196px;left:22px;width:275px;background:rgba(10,26,39,.93);border-radius:12px;padding:13px 16px;line-height:1.64;color:#dce9f0;font-size:12px;pointer-events:none;border:1px solid #6384965c;font-variant-numeric:tabular-nums}
+#fieldNote b{display:block;color:#ffcf76;font-size:14px;margin-bottom:4px}#fieldNote em{display:block;border-top:1px solid #7895a944;margin-top:7px;padding-top:7px;color:#91e3f1;font-style:normal}body.look #fieldNote,body.wide #fieldNote{display:none}
+#courses{max-width:min(73vw,1050px);bottom:47px}#courses button{padding:8px 9px}#credit{gap:6px}#credit #guideToggle{color:#9bdde8}
+@media(max-width:1460px){#courses{bottom:64px;max-width:66vw;left:54%}#courses button{font-size:12px;padding:7px 6px}#fieldNote{top:186px;left:15px;width:247px}}@media(max-width:1050px){#courses{max-width:68vw;left:59%}#fieldNote{scale:.79;transform-origin:top left}#credit{bottom:4px}}@media(max-height:650px){#fieldNote{top:114px;left:238px}}
+</style>
+<style>
+#places{position:fixed;left:50%;transform:translateX(-50%);bottom:108px;display:flex;align-items:center;gap:4px;max-width:72vw;padding:5px;background:#0c2032f2;border:1px solid #cee5ef38;border-radius:12px;color:#dceff3;font:600 12px "Malgun Gothic",sans-serif}
+#places button{font:600 13px "Malgun Gothic",sans-serif;white-space:nowrap;padding:7px 12px;border:1px solid transparent;border-radius:8px;color:#eff6fa;background:#1b3747;cursor:pointer}
+#places button.on{background:#ffce70;color:#15222d}#places button:hover{border-color:#ffce70}
+#placeTip{top:82px;left:50%;transform:translateX(-50%);position:fixed;white-space:nowrap;font:600 13px 'Malgun Gothic',sans-serif;color:#f1f7f7;background:#0d2235eb;padding:10px 15px;border-radius:10px;border:1px solid #bdd8e34f;pointer-events:none}
+#placeTip b{color:#ffda8d;margin-right:8px}#placeTip span{color:#a4eff3;margin-left:11px}
+body.driving #places{opacity:.52}body.driving #places:hover{opacity:1}
+body.look :is(#places,#placeTip),body.wide :is(#places,#placeTip),body:has(#receipt:not([hidden])) :is(#places,#placeTip),body.focusing :is(#courses,#places,#startHelp){display:none}
+body.focusing #placeTip{top:auto;bottom:52px}
+#startHelp{bottom:161px;right:18px;scale:.85;transform-origin:right bottom}
+#courses{bottom:55px}#courses button{padding:8px 9px}
+@media(max-width:1320px){#places{bottom:91px}#places button,#courses button{padding:6px 7px;font-size:12px}#courses{bottom:46px;max-width:61vw}#startHelp{bottom:142px;scale:.76}#placeTip{top:86px;font-size:12px}}
+@media(min-width:971px) and (max-width:1110px){#courses button{font-size:11px;padding:6px 4px}}
+@media(max-width:970px){#places{bottom:104px;left:auto;right:10px;transform:none;overflow-x:auto;max-width:69vw}#placeTip{top:auto;bottom:149px;max-width:73vw;overflow:hidden;text-overflow:ellipsis}#courses{bottom:52px}#startHelp{display:none}}
+</style>
+<style>
+#g7bar{display:none}
+body.preview7:not(.wide) #g7bar{position:fixed;display:flex;left:50%;transform:translateX(-50%);bottom:49px;gap:5px;align-items:center;padding:5px;background:#0c2032f2;border:1px solid #cee5ef38;border-radius:14px;white-space:nowrap}
+#g7bar button{padding:11px 17px;border-radius:9px;font:600 14px 'Malgun Gothic',sans-serif;color:#f0f4f8;background:#223e53;border:1px solid transparent;cursor:pointer}
+#g7bar #g7drive{background:#ffcf78;color:#1f2934}
+#g7bar button:hover{border-color:#ffdc9d;filter:brightness(1.1)}
+body.preview7 :is(#income,nav,#speed,footer,header,#lampHud){display:none!important}
+body.preview7:not(.wide) aside{display:none}
+body.preview7 #placeTip{top:18px;bottom:auto;font-size:14px}
+body.preview7 #placeTip b{font-size:16px}
+</style>
+<style>
+#stationBar8{display:none}
+body.station8 #stationBar8{position:fixed;bottom:8%;left:50%;transform:translateX(-50%);display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:11px;background:#0c1b2af0;font:600 14px "Malgun Gothic",sans-serif;padding:11px 16px;border-radius:14px;border:1px solid #cfe8fc40;color:#f0faff;width:max-content;max-width:88vw}
+#stationBar8 span{font-size:12px;color:#a2d9e8}
+#stationBar8 button{padding:9px 14px;background:#243e53;color:#eff7fe;border-radius:8px;border:none;cursor:pointer;font:inherit}
+#stationBar8 #stationNext8{background:#ffd26f;color:#152234}
+body.station8 :is(header,aside,footer,nav,#places,#startHelp,#income,#speed,#courses,#placeTip,#g7bar,#lampHud,#fieldNote){display:none!important}
+</style>
+<style>
+#places{max-width:74vw;overflow-x:auto;scrollbar-width:thin}
+#places button{font-size:12px;padding:7px 8px}
+@media(max-width:1150px){#places{max-width:64vw}#places button{font-size:11px;padding:6px}}
+</style>
+<body data-gwanggyo="surface-west"><style>
+#uniBar13,#uniKeys13{position:fixed;color:#e6eff3;background:#0b2030ef;box-shadow:0 10px 25px #08223526;border:1px solid #93aab64a;border-radius:15px;padding:14px 19px;font:600 14px 'Malgun Gothic',sans-serif;z-index:4}
+#uniKeys13{bottom:22px;left:50%;transform:translateX(-50%);white-space:nowrap}
+#uniBar13{left:22px;top:22px;min-width:245px}
+#uniBar13 small{color:#90e4cc;font-size:12px}#uniBar13 strong{display:block;color:#ffda8e;font-size:23px;margin:8px 0}#uniBar13 span{font-size:12px;color:#d3e0e5}
+#uniBar13 button,#uniKeys13 button,#uniLinks13 button{background:#223748;border:1px solid #abc5d14f;color:#f6f5e9;border-radius:8px;padding:8px 11px;cursor:pointer;font:inherit}
+#uniBar13 button{margin-top:12px}#uniKeys13 button{color:#ffda8e;margin-left:10px}
+#uniLinks13{position:fixed;top:171px;right:22px;font-size:12px}
+#uniLinks13 button{background:#102030e6}#uniLinks13 button:hover{color:#ffda8e}
+body.university13 :is(header,nav,#income,#money,#tank12,#action12,#placeTip,#places,#lampHud,#speed,#courses,#startHelp,#fieldNote,#commands,#uniLinks13,footer,#toast,aside,#g7bar),body:not(.university13) :is(#uniBar13,#uniKeys13),body:is(.wide,.station8,.driving,.focusing,.fuel12) #uniLinks13,body:has(#receipt:not([hidden])) #uniLinks13{display:none!important}
+@media(max-width:1100px){#uniLinks13{top:145px;right:10px}#uniKeys13{font-size:11px}}
+#uniMap13{position:fixed;top:22px;right:22px;z-index:4;width:min(27vw,230px);height:auto;border-radius:15px;border:1px solid #85acb555;background:#0c2031ed;box-shadow:0 5px 14px #0d243540}
+body:not(.university13) #uniMap13{display:none}
+</style><canvas id="uniMap13" aria-label="북쪽이 위인 캠퍼스 안내도" width="460" height="360"></canvas>
+<div id="uniLinks13"><button data-campus="1">F3 아주대</button> <button data-campus="0">F4 경기대</button></div>
+<div id="uniBar13"><small id="uniName13"></small><strong id="uniPlace13"></strong><span id="uniMeta13"></span><br><button id="uniOther13">다른 학교</button> <button id="uniClose13">Esc 택시 복귀</button></div>
+<div id="uniKeys13">W S 이동　 A D 둘러보기　 C 높이　 Q 화질<button id="uniNext13">Space 다음 장소 →</button></div>
+<style>
+#tank12,#action12,#pump12{color:#f2f6f6;font:600 14px "Malgun Gothic",sans-serif;border:1px solid #f3faff2e;background:#0c1d2cf2;border-radius:15px;box-shadow:0 10px 30px #02142429}
+#tank12{position:fixed;right:22px;top:86px;padding:11px 15px;text-align:left;min-width:191px;z-index:2;cursor:pointer}
+#tank12:hover{border-color:#9be9d1}#tank12 small{display:block;color:#a9bfcb;margin-top:4px;font-size:11px}
+#tank12 span{color:#81efc9}#tank12.warn span{color:#ffca6c}#tank12 i{display:block;height:4px;border-radius:3px;margin:8px 0 4px;background:linear-gradient(to right,var(--tint) var(--fill),#385062 var(--fill))}
+#action12{position:fixed;bottom:7%;left:50%;transform:translateX(-50%);padding:13px 19px;text-align:center;white-space:nowrap;pointer-events:none}
+#action12 strong{color:#ffdb83}#action12 small{display:block;font-size:12px;color:#c6d7de;margin-top:4px}
+body.fuel12 :is(#placeTip,#places,#courses,#startHelp),body.wide :is(#action12,#tank12),body.station8 :is(#tank12,#action12),body:has(#commands:not([hidden])) #tank12,body:has(#receipt:not([hidden])) :is(#action12,#tank12){display:none}
+#pump12{width:min(408px,88vw);padding:24px;max-height:86vh;overflow:auto;background:#112433;box-sizing:border-box;z-index:7}
+#pump12::backdrop{background:#04131ed4}
+#pump12 small{color:#9fe6cf;font-size:12px;letter-spacing:.5px}
+#pump12 h2{margin:10px 0 16px;font-size:23px}
+#pump12 p{font-size:13px;line-height:1.65;color:#bfd4dd;margin:11px 0}
+#pump12 button{font:inherit;cursor:pointer;white-space:normal;color:#f1f7f7;background:#233b4e;border:1px solid #55708380;border-radius:10px;padding:11px;width:100%;margin:4px 0}
+#pump12 button:hover,#pump12 button.pick{color:#abffdf;border-color:#87dfc6}
+#pump12 .buy{background:#ffd373;color:#122a37;border:none;margin-top:13px}
+#pump12 button:disabled{opacity:.47;cursor:default}#pump12 .pair{display:flex;gap:8px}
+#pump12 .line{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #c2cac624;padding:10px 0;color:#b1c8d0}
+#pump12 b{color:#fff}#pump12 .due{font-size:20px;color:#ffda8b}#pump12 .close12{color:#bcd2dc;background:none;border:none;font-size:13px}
+#pump12 input{display:block;width:100%;margin:18px 0;accent-color:#72edc7}
+@media(max-width:1100px){#tank12{top:78px;right:12px;transform-origin:top right;scale:.82}#action12{font-size:12px;bottom:9%;padding:10px}#action12 small{font-size:10px}}
+</style>
+<button id="tank12" aria-label="차량 및 주유소 열기"></button><div id="action12" hidden></div><dialog id="pump12" aria-label="차량 및 주유소"></dialog>
+<div id=stationBar8><strong id=stationTitle8></strong><span>게임 재현 · 택시 진입 제한</span><button id=stationNext8></button><button id=stationQuit8>운전석으로　W</button></div><div id=g7bar><button id=g7toggle>J　경기도서관 보기</button><button id=stationOpen8>T　환승센터</button><button id=g7drive>운전석으로　→</button></div><div id=placeTip hidden></div><div id=places aria-label="광교 명소 출발"></div><div id=fieldNote hidden></div><div id=courses></div>
+<header><div id=guide></div><div><small>수원택시　/　영통구　공개 베타 18</small><h2 id=dest></h2></div><div id=hint></div></header>
+<div id=income><small id=climate>주간 운행</small><div id=money></div></div>
+<nav><button data-code=KeyC title="운전석 또는 후방"><kbd>C</kbd>시점</button><button data-code=KeyV title="택시 회전 및 확대"><kbd>V</kbd>차량</button><button data-code=KeyN title="날씨 변경"><kbd>N</kbd>눈</button><button data-code=KeyP title="일시정지"><kbd>P</kbd>Ⅱ</button><button data-code=KeyH title="조작 안내 · 도로 시설물 연습">도움말</button></nav>
+<div id=lampHud hidden><i></i><i></i><i></i><span id=lampTxt></span></div>
+
+<aside title="M · 지도 전환"><canvas id=map width=218 height=166></canvas><div id=area></div></aside>
+<div id=speed><strong id=km>0</strong> km/h</div>
+<div id=startHelp><kbd>W</kbd>출발 <kbd>A D</kbd>조향 <kbd>Z X</kbd>좌우 보기 <kbd>Space</kbd>제동</div>
+<div id=credit><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors · ODbL</a><a style="color:#ffcf66" href="../index.html">지역 선택</a><button id=guideToggle>교차로 자료　L</button><button id=quality>화질 표준　Q</button><button id=sourceOpen>자료 출처 ↗</button></div><footer></footer><div id=toast hidden></div>
+<dialog id=sources aria-labelledby=sourceTitle><button id=sourceClose>닫기</button><small>수원택시　/　영통구 공개 베타 18</small><p><a href="../sources.html#streets">19a · 새로 추가한 상가 자료</a></p><h2 id=sourceTitle>광교중앙로사거리와 영통구 주행</h2><p><a href="../sources.html" target="_blank" rel="noopener">도로 보정 내역과 가공 지도 내려받기</a></p><section><h3>18 · 차선과 공원 경계</h3><p>낮은 연석을 넘어 인도까지 들어갈 수 있어요. 공원과 빈터 쪽 난간·화단 앞에서 멈춰 주세요. 도색과 경계는 게임용입니다.</p><h3>17d · 광교사거리와 봉영로</h3><p>광교사거리 북행은 = 키, 봉영로 북행은 Home 키로 시작합니다. 접근 차로와 유도선, 정지선과 신호 주기는 게임용으로 보완했습니다.</p><h3>물가와 보행공간</h3><p>수면 앞에는 게임용 안전난간이 있습니다. 다리를 이용해 건너세요.</p><p>© OpenStreetMap contributors (ODbL 1.0) · Geofabrik 한국 2026년 12월 16일. 공원과 보행로, 주차장, 교육·공공·상업시설의 용도와 외곽을 참고했습니다. 포장, 조경, 가구와 차량, 승하차 공간은 게임용입니다. 정문 표시는 실제 출입 권한이나 현장 정문을 보증하지 않습니다.</p><a class=get download href="cover17.js">가공한 토지 이용 자료와 조경 배치</a> <a class=get download href="schools17.js">학교 경계 자료</a> <a class=get download href="shore17.js">물가 경계 자료</a> <a class=get download href="Estate17.json">단지 경계와 승하차 자료</a></section><section><h3>1번 직진 · 광교중앙로사거리</h3><p>왼쪽 두 줄은 좌회전, 가운데 세 줄은 직진, 오른쪽 끝은 우회전입니다. 2024년 수원시정연구원 보고서의 방향 표시를 따랐습니다. 도색의 현재 상태, 확폭 거리와 신호 방향은 미확인입니다. Shift + R은 반대편, Shift + V는 호수공원에서 도청로로 출발합니다. L로 구간 자료를 봅니다.</p></section><section><h3>망포동과 태장로</h3><p>Shift를 누른 채 E·G는 지성공원에서 망포역, K·F는 동네 한 바퀴, J·H는 태장로54번길, M·T는 영통로153·154번길 양방향을 고릅니다. Shift와 Q·Backspace로 동탄지성로, Delete·F2로 태장로35번길을 달려 보세요. B를 누르면 주변 공원·주택을 보고 L로 방향별 근거를 볼 수 있습니다. 차로 전환 지점·교차로 도색·신호 시간과 건물 세부 외벽은 추정입니다.</p></section><section><h3>영통구청과 매여울지하차도</h3><p>Shift + Page Up·Page Down으로 지하 본선, Shift + [ 또는 ]로 효원로, Shift + 쉼표·마침표로 지상 측도, Shift + 세미콜론·따옴표로 원천2교 양방향을 선택합니다. Shift + F6·F7은 매탄동과 원천지하차도를 잇는 코스입니다. B로 청사·도서관·아파트와 원천리천을 보고 L로 대조 범위를 확인하세요. 실제와 비교한 차로 수와 미확인 표지·상부 신호 시간, 추정 외관을 구분했습니다. 보라색은 덮개, 주황색은 경사 구간입니다.</p></section><p>숫자 키 1~9, 0, K, Y, G, F, I, U, O 또는 E를 눌러 출발 구간을 선택하세요. 도로를 벗어나기 어렵도록 만든 PC 키보드용 게임입니다.</p><section><h3>이의동 · 광교 북부</h3><p>Shift + F8·F9는 이의1교지하차도와 대학4로, Shift + Insert·백틱은 동수원IC지하차도, Shift + 역슬래시·슬래시는 길마재교 아래를 달립니다. Shift + U·I는 대학로, Shift + O는 두 지하차도를 잇는 순환 코스, Shift + Y는 웰빙타운 방면입니다. 고속도로는 배경입니다. 일부 차로 배분·상부 높이·신호 시간과 건물 창문은 추정입니다.</p><h3>신대호수와 하동통로</h3><p>Shift + 9·0은 광교복합체육센터와 하동통로를 잇습니다. Shift + 빼기·등호는 금강수리교와 주차장 방면, Shift + Home·End는 신대2교 아래와 순환 램프입니다. B를 길게 눌러 주변 시설을 보고 L로 자료와 추정을 확인하세요. 하동 고가차도와 주차장 안은 배경입니다. 상부 방음터널의 구간과 연결로 경사, 신호 순서는 게임용입니다.</p><h3>호수 동쪽으로</h3><p>Shift + 숫자 5·6으로 원천지하차도와 신대호수 사이를 왕복합니다. 7·8은 흥덕중앙로 우회전 분리로입니다. B를 길게 눌러 육교를 보세요. L은 도로별 확인 범위를 표시합니다. 교차로 신호 위치와 순서는 게임용이며 실제 횡단보도 위치는 미확인입니다.</p><h3>법원지하차도와 소화육교</h3><p>Shift + 숫자 1·2는 지하차도 남서행·북동행, 3·4는 같은 방향의 지상 측도입니다. 보라색은 덮인 구간, 황토색은 열린 경사로입니다. L로 자료와 추정 범위를 확인하고 지상에서 B를 길게 눌러 육교와 가까운 건물을 살펴보세요. 주행 차로 수는 본선 기준이며 구체적인 분기선과 회전 차로, 경사, 외벽은 추정입니다.</p><h3>중부대로와 원천교</h3><p>F6은 구 법원에서 원천교 동쪽으로, F7은 반대 방향으로 갑니다. B를 길게 누르면 가까운 상가와 주거 타워, 원천교 쪽을 봅니다. 미니맵에 주요 건물을 황토색으로 표시합니다. L로 차로와 횡단보도 대조 결과를 봅니다. 본선은 편도 4차로이며 공사로 인한 임시 차로 축소와 이동은 미반영입니다. 신호등과 횡단선의 세부 위치, 신호 배분, 난간과 상가 입면은 추정입니다.</p><h3>망포역과 영통고가차도</h3><p>Page Up과 Insert로 동서 방향 고가, 세미콜론과 따옴표 키로 지상 측도, Shift + 세미콜론·따옴표로 원천2교 양방향을 선택합니다. Shift + F6·F7은 매탄동과 원천지하차도를 잇는 코스입니다. 백틱 키는 영통로, F8과 F9는 당암지하차도 양방향입니다. 코스 버튼으로도 선택할 수 있습니다. L로 도로 근거, B로 역 출구와 도로변 건물을 봅니다. 망포역사거리 신호 배분은 게임 설정입니다.</p><h3>영통역과 청명역</h3><p>Home 영통역에서 청명역 경유 황골육교 북측까지 · End 역방향 · Page Down 봉영로 상가. 가까운 건물은 B를 길게 눌러 보고 L로 차로 수와 근거를 확인하세요. 작은 지도에 노란 숫자로 역 출구를, 하늘색 점으로 정류장 세 곳을 표시합니다. 출구 방향, 건물 입면, 차로 전환선과 화살표의 정확한 위치는 추정입니다.</p><h3>캠퍼스 둘러보기</h3><p>아주대 F3 · 경기대 F4. 교내 보행 시점에서 W와 S로 길을 이동하고 A와 D로 고개를 돌립니다. C로 상공에서 확인하고 Space로 다음 장소를 봅니다. Esc로 택시에 돌아옵니다. 통행을 확인하지 못한 교내 도로는 일반 택시 주행망에서 제외했습니다. 쉼표로 아주로, 마침표로 광교로, /로 매탄로를 달립니다. 빼기 키로 나비잠자리다리, 등호 키로 광교로 북행, 역슬래시 키로 남행을 선택합니다. L로 해당 구간의 자료를 봅니다.</p><h3>주유와 충전 · F2</h3><p>오른쪽 연료 버튼이나 F2로 차량과 출발 지점을 선택하세요. W로 접근하고 펌프 안에 완전히 멈춰 F를 누르세요. A·D로 직접 조향하면 보조가 해제됩니다. 광교호수로 101·124 위치와 유종을 대조했고 사유 진입로·펌프와 입면은 게임 재현입니다. 결제는 게임 지갑에서만 처리합니다.</p></section><section><h3>광교호수공원 · E</h3><p>원천호수 서쪽 화장실 옆에서 시작합니다. W로 운전하고 B를 길게 누르면 시설을 봅니다. L로 자료 범위를 확인하세요. 화장실 위치와 윤곽은 공개 지도, 높이·외벽·출입구·조경은 추정 재현입니다.</p></section><section><h3>광교 바로 가기</h3><p>I 광교중앙로 145 · U 사거리 모퉁이 상가 · [ 호수공원로 277 거리 · O 광교호수공원 · ] 갈참나무다리와 대학원. B를 누르면 가까운 명소를 봅니다.</p><p>F 법조로 호수 상가 · G 센트럴타운로 55 · Y 광교고사거리 직진 · K 센트럴타운로100번길 · 107번지 테라스 상가. 9번에 정차한 뒤 T로 광교중앙역 버스 경사로와 지하 승강장을 둘러보세요. 버스 전용 구간은 택시 진입이 제한됩니다.</p><p>8 수원컨벤션센터 · 9 경기도청 광교청사 · 0 법조로 호수 타워. 새 코스를 선택하면 해당 건물을 바라보는 도로에서 출발합니다. B를 누르는 동안 해당 건물 쪽을 보고, M으로 위치를 확인하세요. 건물의 세부 형태·높이·창호와 조경은 창작입니다. 9번에서 정차 후 J를 누르면 경기도청과 경기도서관을 번갈아 봅니다. B는 누르는 동안 가까이 봅니다. 4번은 하늘소다리 밑을 지나는 동역교터널입니다.</p></section><section><h3>수원컨벤션센터</h3><p>광교중앙로를 따라 오른쪽을 보세요. 5층 건물의 지도 외곽선을 기반으로 돌출된 상부, 유리 로비, 기둥과 계단을 직접 모델링했습니다. 입면의 세부 비례와 광장, 승하차 지점은 게임용입니다.</p></section>
+<section><h3>L　교차로 자료 보기</h3><p>광교중앙로사거리와 아울렛 앞 도청로는 본선 편도 4차로, 도청사거리에서 광교중앙역 방면은 편도 2차로입니다. 횡단보도별 차로 수에는 교차로 부근에서 늘어난 차로 등이 포함될 수 있어 본선 수와 다릅니다.</p><p>미니맵의 노란 테두리는 시 신호 기록의 대표 위치입니다. 같은 좌표에 여러 시설이 등록된 경우가 있습니다. 횡단선의 방향과 양 끝은 OSM을 따르고 폭은 시 기록을 참고합니다. 신호주 위치, 하늘색 회전 화살표와 좌회전 보조차로는 게임 설정입니다. 실제 전용차로 개수와 길이를 검증하지 못했습니다.</p><p>2026년 5월 자료 중 937·933·928번의 신호 순서와 시간을 반영했습니다. 반대 축과 보행 현시, 실제 진행 방향, 신호 간 시차는 게임용입니다. 운행 안내나 실시간 신호 정보로 사용할 수 없습니다.</p></section>
+<section><h3>지도와 실제 자료</h3><p>© OpenStreetMap contributors · ODbL 1.0<br>2026년 12월 16일 UTC 기준 Geofabrik 한국 추출본에서 영통구의 주요 연결 도로와 건물 외곽선을 골랐습니다. 센트럴타운로100번길은 도청로부터 센트럴타운로까지 편도 3차로, 다음 구간은 2차로입니다. 광교고사거리에서 도청로89번길로 이어지는 구간은 OSM의 자동차 제한과 표준노드링크의 사용 가능 기록이 달라, 게임에서는 교통 자료에 따라 연결했습니다. 차로 수는 국토교통부_표준노드링크(공공데이터포털 15025526, 이용허락범위 제한 없음), 횡단보도와 신호 지점은 수원시 전국횡단보도·신호등표준데이터(공공데이터포털)와 대조했습니다. 도로표지 위치와 종류는 전국 도로표지 속성파일(서울 열린데이터광장 OA-15017, 이용허락범위 제한 없음)을 따랐고, 표지판 안내 문구는 게임 지도의 도로명으로 만든 게임 표현입니다. 현장 통행 규정, 차로 폭, 세부 회전 차선과 신호 시간은 별도 확인이 필요합니다. 차로 수가 없는 도로는 미니맵에 추정으로 표시합니다.</p><a class=get href="Yeongtong-OSM.json" download>가공 데이터 받기 · ODbL</a></section><section><h3>창작 재현</h3><p>외벽과 간판, 누락된 높이, 교량과 지하차도의 경사, 출입구·계단·신호주 위치는 게임용으로 만들었습니다. 광교중앙로사거리와 도청사거리, 광교중앙역 3번 출구에서는 신호기 3건의 개별 시간표를 참고합니다. 방향과 교차로 동기화는 게임 설정입니다. 그 외 신호는 기본 64초 규칙을 쓰며 세 상업시설의 외곽선과 공개 외관 설명을 토대로 유리·석재·금속 입면과 입구를 창작했습니다. 자유주행에서는 인도와 공터를 달릴 수 있습니다. 도청로 버스전용 진입로는 경로 안내에서 제외됩니다. R로 도로에 복귀합니다. 모든 차선·일방통행·회전 제한이 반영된 것은 아닙니다. 실제 길 안내에 사용하지 마세요.</p><a class=get href="YT-NOTICE.txt" target="_blank" rel="noopener">재질과 소프트웨어 출처 보기 ↗</a></section></dialog>
+<div id=commands hidden><div style="margin-bottom:14px"><a href="../index.html" style="color:#ffdb87;font-size:14px;padding:5px 0;display:inline-block">지역 선택</a>　<a href="../sources.html" target="_blank" rel="noopener" style="color:#92dff2">지도 자료</a></div><small>수원택시　/　조작 안내</small>
+<p>가속과 후진 <kbd>W　S</kbd></p><p>좌우 조향 <kbd>A　D</kbd></p><p>제동 <kbd>Space</kbd></p>
+<p>좌우 보기 <kbd>Z X</kbd></p><p>운전석 · 후방 <kbd>C</kbd></p><p>차량 관찰 · 복귀 <kbd>V</kbd></p><p>주간 · 눈 <kbd>N</kbd></p>
+<p>미니맵 · 확대 지도 <kbd>M</kbd></p><p>광교 명소 보기 <kbd>B 길게</kbd></p><p>도로 복귀 <kbd>R</kbd></p><p>일시정지 <kbd>P</kbd></p><p>구간 선택 · 재시작 <kbd>1~9, 0, K, Y, G, F, I, U, O, E</kbd></p><p>화질　표준 · 높음 · 절전 <kbd>Q</kbd></p>
+<hr><p>노란 원 안에 멈춰 승객을 태우세요. 점선을 따라 청록색 원에 정차하면 정산됩니다.</p><small>신호 시간과 차로 추정값은 게임용입니다. 이 체험판은 PC 키보드가 필요합니다.</small><p>도움말 닫기 <kbd>H</kbd></p></div>
+
+<div id=splash role=status><small>SUWON TAXI　 /　 YEONGTONG</small><h2>광교중앙로에서 출발</h2><p id=status>영통구와 택시를 불러오는 중입니다…</p></div>
+<section id=receipt hidden aria-live=polite><small>운행 완료</small><h2 id=paid></h2><p id=tripStats></p><div><button id=replay>한 번 더　<kbd>Enter</kbd></button><button id=keep>자유주행</button></div></section>
+<script src="../support.js"></script><script src="boot.js"></script>
+<script src="../shared/three.js"></script>
+<script src="models.js"></script>
+<script src="../shared/materials.js"></script>
+<script src="yt-map.js"></script>
+<script src="../shared/blocks19/load.js"></script><script src="../shared/blocks19/original.js"></script><script src="yt-game.js?v=19a"></script><script src="cover17.js"></script><script src="shore17.js?v=18"></script><script src="../shared/ground17.js?v=19a"></script><script src="../shared/shoreline17.js?v=18"></script><script src="schools17.js?v=18"></script><script src="../shared/schools17.js?v=18"></script><script src="edge18.js?v=18"></script><script src="../shared/edge18.js?v=18"></script>
+<script src="../../city/decode-facade.js?v=19a"></script><script data-zone="sd" src="../shared/detail31.js?v=19a"></script><script src="street-start.js?v=19a"></script></body></html>

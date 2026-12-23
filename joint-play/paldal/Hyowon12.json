@@ -1,0 +1,11 @@
+{
+  "credit":"© OpenStreetMap contributors · Geofabrik Korea 2026-12-16T21:21:18Z · ODbL 1.0",
+  "axes":"metres east, south · Paldal game grid",
+  "bridge":347973568,
+  "bridgeLine":[[1750.59,1929.041],[1764.558,1881.13]],
+  "roads":[392163921,537032655],
+  "median":[[1838.7252,1933.3575],[1662.1259,1877.0679]],
+  "centre":[1756.93227117,1907.2866648],
+  "halfLength":36,
+  "scope":"PA136 일부 · 2019년 시 사진의 육교 아래 낮은 녹지와 난간 · 설치 연장, 위치 오차, 재료와 구조 상세는 게임 재구성"
+}

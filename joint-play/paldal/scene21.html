@@ -1,0 +1,205 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; media-src 'none'; base-uri 'none'; object-src 'none'"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%23101b28%27/%3E%3Cpath d=%27M4 22v-6l3-2 3-6h12l3 6 3 2v6H4M10 14h12l-2-4h-8z%27 fill=%27%23ffcb58%27 fill-rule=%27evenodd%27/%3E%3C/svg%3E"><title>수원택시 · 팔달구 택시 영업 · 베타 21</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;color:#f6faff;background:#132232;font:600 14px "Segoe UI","Malgun Gothic",sans-serif;user-select:none;--gold:#ffce61;--line:1px solid #cce4ff38}
+canvas{display:block}
+body>canvas{position:fixed;inset:0}
+aside,footer,header,#speed,#toast,nav,#income,#commands{position:absolute}
+aside,header,#toast,nav,#income,#commands{background:linear-gradient(132deg,#121f2df2,#101926dd);border:var(--line);border-radius:15px;box-shadow:0 5px 22px #10152033;backdrop-filter:blur(10px)}
+header{top:20px;left:22px;width:257px;padding:14px 17px;display:grid;grid-template-columns:46px 1fr;align-items:center;column-gap:12px}
+small{font-size:11px;letter-spacing:1.7px;color:var(--gold);font-weight:800}
+h2{margin:3px 0;font-size:22px;line-height:1.24}
+b{color:var(--gold)}
+#hint{font-size:13px;color:#e4edf5;grid-column:1/-1;padding-top:10px;margin-top:9px;border-top:var(--line);display:flex;justify-content:space-between}
+#guide{border-radius:50%;width:46px;height:46px;background:var(--gold);color:#0a1825;display:grid;place-items:center;font:900 31px Arial}
+aside{bottom:25px;left:23px;overflow:hidden;cursor:pointer;transform-origin:left bottom;scale:.93}
+#area{padding:10px 12px;text-align:center;font-size:13px;letter-spacing:1px}
+#speed{bottom:53px;right:26px;text-align:right;text-shadow:0 2px 8px black}
+strong{font:italic 800 68px Arial}
+#income{top:22px;left:50%;transform:translateX(-50%);display:flex;gap:14px;align-items:center;padding:12px 20px;font-size:14px;font-variant-numeric:tabular-nums}
+#money{padding-left:15px;border-left:var(--line)}
+nav{display:flex;right:22px;top:20px;align-items:center;padding:5px;gap:3px}
+button{border:none;background:transparent;font:inherit;color:inherit;cursor:pointer;padding:9px;border-radius:9px;font-size:13px;display:flex;align-items:center;gap:6px}
+button:hover,button:focus-visible{background:#ffffff24}
+button.active{color:var(--gold);background:#ffce6115}
+kbd{font:600 11px "Segoe UI";display:inline-grid;place-items:center;border:var(--line);padding:1px 5px;min-width:21px;min-height:20px;border-radius:5px;background:#ffffff13}
+footer{bottom:0;left:0;width:100%;text-align:center;padding:15px;font-size:13px;text-shadow:0 1px 3px #000;pointer-events:none}
+#toast{top:22%;left:50%;transform:translateX(-50%);padding:12px 18px}
+#commands{top:82px;right:22px;width:272px;padding:20px 22px;background:#091520f7}
+#commands p{display:flex;justify-content:space-between;margin:12px 0;font-size:13px}
+#commands small{letter-spacing:.75px}#commands hr{border:0;border-top:var(--line)}
+body.cabin #speed{display:none}body.cabin aside{scale:.78}
+body.look header,body.look nav,body.look #income,body.look #speed,body.look aside{display:none}
+body.look footer{background:linear-gradient(transparent,#0b1627aa);padding:25px 0 17px}
+#startHelp{position:absolute;bottom:22px;right:23px;display:flex;align-items:center;gap:10px;padding:11px 15px;background:#0a1622d9;border-radius:12px;border:var(--line);font-size:13px}
+body.look #startHelp,body.driving #startHelp{display:none}
+@media(max-width:1030px){#income{display:none}nav,header{scale:.84;transform-origin:top right}header{transform-origin:top left}aside,body.cabin aside{scale:.65}#startHelp{scale:.85;transform-origin:right bottom}}
+@media(max-width:690px){nav,header{scale:.68}aside,body.cabin aside{scale:.52}button{padding:6px}button kbd{display:none}#startHelp{display:none}}
+#credit{position:absolute;right:8px;bottom:4px;color:#f9fbff;background:#091420ce;font-size:11px;padding:3px 7px;border-radius:5px}#credit a{color:inherit}#startHelp{bottom:38px}
+body.wide aside{bottom:50%;left:50%;transform:translate(-50%,50%);scale:1;z-index:2;max-width:95vw}
+body.wide #map{width:min(78vh,82vw);height:min(78vh,82vw)}
+#commands{z-index:3;max-height:78vh;overflow:auto}
+header{width:281px}
+#dest{font-size:19px;white-space:nowrap}
+#speed{bottom:88px}
+body.wide #map{width:min(81vh,90vw);height:min(81vh,90vw)}
+@media(max-width:1120px){#income{display:none}}
+#credit{display:flex;align-items:center;gap:9px;line-height:1.5;flex-wrap:wrap;justify-content:flex-end;max-width:94vw}
+#credit button{font-size:11px;color:var(--gold);padding:1px 4px}
+#sources{background:#101e2c;color:#e9f2fc;border:var(--line);width:min(520px,91vw);max-height:84vh;overflow:auto;border-radius:19px;padding:23px 27px;line-height:1.72;font-weight:400;box-shadow:0 15px 65px #08121fc0}
+#sources::backdrop{background:#080f1aa3}
+#sources a{color:#94dfed;text-underline-offset:3px}
+#sources h3{font-size:15px;margin:13px 0 3px;color:#ffd274}#sources p{margin:4px 0;font-size:13px}
+#sources button{background:#ffcf69;color:#11202b;float:right;padding:7px 16px}
+#sources section{border-top:1px solid #ffffff23;margin-top:14px}
+#sources .get{color:#ffda86;display:inline-block;font-size:13px;font-weight:700}
+@media(max-width:645px){#credit{gap:3px;font-size:10px}#credit button{font-size:10px}}
+#lampHud{position:fixed;display:flex;align-items:center;gap:6px;left:22px;top:149px;background:#0b1624e8;border:var(--line);padding:10px 14px;border-radius:12px;font-size:13px;box-shadow:0 3px 12px #08162447}
+#lampHud i{width:12px;height:12px;border-radius:50%;background:#364251}
+#lampTxt{padding-left:5px;white-space:nowrap}
+#lampHud[hidden],#walk[hidden],#walkPhoto[hidden],body.look #lampHud,body.wide #lampHud{display:none}
+#traceToggle[aria-pressed=true]{color:#96ebdd}
+#credit #quality{color:#a0dcff}
+#credit #quality[data-level="2"]{color:#fdde93}
+@media(max-width:930px){#credit span{display:none}}
+body.walking :is(header,aside,footer,nav,#income,#toast,#commands,#startHelp,#speed,#lampHud){display:none}
+body.walking>canvas,#walkPhoto{cursor:grab;touch-action:none}
+body.walking>canvas:active,#walkPhoto:active{cursor:grabbing}
+#walk{position:fixed;inset:0;pointer-events:none;color:#f3f6fe;background:linear-gradient(#0a14253d,transparent 24%,transparent 66%,#050c16b3)}
+#walkTitle,#walkMenu,#walkZoom,#walkSteps,#photoSource{pointer-events:auto;background:#0a1625ec;border:var(--line);border-radius:15px;box-shadow:0 8px 26px #09152632;backdrop-filter:blur(8px)}
+#walkTitle,#walkMenu,#walkZoom,#walkFoot{position:absolute}
+#walkTitle{left:22px;top:20px;padding:14px 19px}
+#walkTitle h2{margin:5px 0 7px}
+#viewHint{font-weight:500;color:#d0dce5;font-size:12px}
+#walkMenu{right:22px;top:20px;display:flex;padding:5px;gap:3px}
+#walkMenu button,#walkSteps button{padding:9px 14px;white-space:nowrap}
+#walk .on{background:#ffcf66;color:#102035}
+#walk #exitWalk{border-left:var(--line);margin-left:5px;border-radius:0 9px 9px 0}
+#walkZoom{right:22px;top:50%;transform:translateY(-50%);padding:4px}
+#walkZoom button{font-size:22px;padding:7px;justify-content:center;width:100%}
+#walkZoom #zoomReset{font-size:11px;border-top:var(--line);border-bottom:var(--line);border-radius:0}
+#walkFoot{bottom:47px;width:100%;display:flex;flex-direction:column;align-items:center;gap:9px}
+#walkSteps,#walkList{display:flex;align-items:center;gap:4px;max-width:95vw}
+#walkList{overflow:auto;scrollbar-width:thin}
+#walkSteps{padding:5px}
+#walkSteps #walkNext,#walkSteps #walkPrev{font-size:25px;padding:0 10px}
+#walkPhoto{position:absolute;inset:0;background:#08111a;pointer-events:auto;overflow:hidden;display:grid;place-items:center}
+#walkPhoto img{width:100%;height:100%;position:absolute;inset:0;object-fit:contain;pointer-events:none}
+#photoMarks{width:100%;height:100%;position:absolute;inset:0;pointer-events:none;display:none;filter:drop-shadow(0 0 2px #073039)}
+#photoCheck[hidden]{display:none}
+#photoCheck{color:#66ffea}
+#photoCheck[aria-pressed=true]{background:#115e5f}
+#walkList button:nth-child(9){border-left:1px solid #dce0ee61}
+#walkList button:nth-child(n+9):not(.on){color:#aee7ff}
+@media(max-width:1080px){#walkSteps #walkList button{padding:9px 8px;font-size:12px}}
+#photoSource{text-align:center;line-height:1.5;font-size:12px;padding:7px 14px;max-width:92vw;font-weight:500}
+#photoSource a{color:#afe5eb}
+body.walking #credit{z-index:4}
+body.look footer{padding-bottom:33px}
+@media(max-width:1210px){#income{display:none}}
+@media(max-width:1030px){#lampHud{top:128px;font-size:11px;left:22px}}
+@media(max-width:780px){#walkMenu{top:10px;right:12px}#walkTitle{top:68px;left:12px;padding:10px 14px}#walkTitle h2{font-size:17px}#walkZoom{right:12px}#walkMenu button,#walkSteps button{padding:8px;font-size:12px}#walkFoot{bottom:58px}#lampHud{top:109px;font-size:10px;left:15px;padding:6px}#lampHud i{width:9px;height:9px}#credit{max-width:88vw}}
+
+#dispatch{position:fixed;top:197px;left:22px;background:#0c1929eb;border:var(--line);border-radius:12px;color:#dce6ef;box-shadow:0 5px 12px #0a14242b;font-size:12px;font-variant-numeric:tabular-nums;overflow:hidden;transform-origin:top left}
+#dispatch>div:first-child{display:flex;align-items:center;gap:5px;padding:2px 4px}
+#dispatch button{font-size:12px;padding:7px;color:#84f2df}
+#dispatch #fuelKey.low{color:#ffd06e}
+#rideInfo:not(:empty){border-top:var(--line);padding:7px 12px;background:#152637cc;color:#fff}
+body:is(.walking,.look,.wide) #dispatch{display:none}
+#fleetDesk{background:#101c2a;color:#eef4ff;color-scheme:dark;width:min(708px,96vw);max-height:91vh;border:var(--line);box-shadow:0 28px 108px #020a18bd;padding:20px 25px;border-radius:19px;font-size:14px;line-height:1.5;overflow:auto}
+#fleetDesk::backdrop{background:#050d19a8;backdrop-filter:blur(4px)}
+#fleetDesk :is(.row,.stat){display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+#fleetDesk .mast{justify-content:space-between;padding-bottom:12px;border-bottom:var(--line)}
+#balance{margin-left:auto;font-size:17px;font-variant-numeric:tabular-nums}
+#fleetDesk button{background:#263648;padding:9px 14px;justify-content:center}
+#fleetDesk button:disabled{cursor:default;opacity:.58}
+#fleetDesk button:not(:disabled):hover{background:#3d5267}
+#fleetDesk button.active{background:#fdd16d;color:#081620}
+#fleetDesk .tabs{margin:16px 0}
+#fleetDesk .tiers{margin-bottom:13px;gap:6px}
+#fleetDesk .tiers button{background:transparent;font-size:13px;padding:6px 9px}
+#fleetDesk .tiers button.active{background:#54e3cc22;color:#8df4df}
+#fleetDesk .cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#fleetDesk article,#fleetDesk .fuelPanel,#fleetDesk .receipt{background:linear-gradient(135deg,#1f3043,#162535);padding:18px 20px;border:var(--line);border-radius:15px}
+#fleetDesk article.selected{border-color:#5bdbbc}
+#fleetDesk h2{margin:8px 0;display:flex;align-items:center;gap:8px}
+#fleetDesk h2 i{height:16px;width:16px;border-radius:50%;box-shadow:inset 0 3px 4px #ffffff48,0 1px 4px #020b19}
+#fleetDesk em{font-size:11px;color:#adc0d2;font-style:normal;font-weight:500}
+#fleetDesk p,#fleetDesk .caption,#deskNote{font-size:13px;color:#bfd1df;font-weight:500;margin:9px 0;line-height:1.65}
+#fleetDesk .caption{font-size:12px;text-align:center;margin:7px 0 0}
+#fleetDesk .stat{font-size:12px;color:#e1ecf5;display:grid;grid-template-columns:40px 1fr 26px;margin:4px 0}
+#fleetDesk .stat span,#fleetDesk .tank{background:#081524;height:5px;border-radius:5px;overflow:hidden}
+#fleetDesk .tank{height:9px}
+#fleetDesk :is(.stat,.tank) i{display:block;height:100%;background:linear-gradient(90deg,#1abca8,#80eed6)}
+#fleetDesk .primary{width:100%;color:#101f2d;background:#61e4cd;margin-top:10px}
+#fleetDesk .primary:not(:disabled):hover{background:#9ff3e3}
+#fleetDesk button.gold,#deskNote{color:#ffda85}
+#fleetDesk .receipt{margin-top:18px}
+#fleetDesk input{padding:9px;background:#0b1623;border:var(--line);font:inherit;width:130px;border-radius:8px}
+#fleetDesk .row button[data-action^=group]{padding:9px 10px}
+#fleetDesk article p{margin:6px 0;line-height:1.52}
+@media(max-height:850px) and (min-width:691px){#fleetDesk{max-height:96vh;padding:10px 19px}#fleetDesk article{padding:12px 16px}#fleetDesk .tabs,#fleetDesk .tiers{margin:8px 0}#fleetDesk article h2{margin:4px 0}#fleetDesk .stat{margin:1px 0}#fleetDesk .primary{margin-top:3px}}
+#fleetDesk .fuelPanel .row{margin:12px 0}
+#fleetDesk h3{font-size:16px;margin:16px 0 5px}
+@media(max-width:1030px){#dispatch{scale:.85;top:172px}}
+@media(max-width:690px){#dispatch{scale:.76;top:149px}#fleetDesk .cards{grid-template-columns:1fr}#fleetDesk{padding:14px}#fleetDesk .row{gap:5px}#fleetDesk button{padding:8px}#balance{font-size:14px}}
+@media(max-height:580px){#dispatch{scale:.69;top:8px;left:32%}}
+
+
+#commands{z-index:50!important;max-height:calc(100vh - 104px)!important;overflow-y:auto}#commands:not([hidden])~#releaseStarts{visibility:hidden}
+
+#commands{z-index:50!important;max-height:calc(100vh - 104px)!important;overflow-y:auto}#commands:not([hidden])~#releaseStarts{visibility:hidden}#credit>a{pointer-events:auto}#commands a:focus-visible{outline:2px solid #ffcf73}
+</style>
+<header><div id=guide></div><div><small>SUWON　/　수원택시</small><h2 id=dest></h2></div><div id=hint></div></header>
+<div id=income><small id=climate>노을 운행</small><div id=money></div></div>
+<nav><button data-code=KeyC title="운전석 또는 후방"><kbd>C</kbd>시점</button><button data-code=KeyV title="택시 회전 및 확대"><kbd>V</kbd>차량</button><button data-code=KeyG title="팔달문 360° 거리와 촬영 사진"><kbd>G</kbd>거리 보기</button><button data-code=KeyN title="날씨 변경"><kbd>N</kbd>눈</button><button data-code=KeyP title="일시정지"><kbd>P</kbd>Ⅱ</button><button data-code=KeyH title="조작 안내">도움말</button></nav>
+<div id=lampHud hidden><i></i><i></i><i></i><span id=lampTxt></span></div>
+<section id=walk hidden aria-label="팔달문 거리 보기">
+ <div id=walkPhoto hidden><img draggable=false alt="팔달문 현장 사진" id=walkImage><svg id=photoMarks viewBox="0 0 6000 3371" fill="none" stroke="#2affe7" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg></div>
+ <div id=walkTitle><small id=walkMeta></small><h2 id=viewTitle></h2><div id=viewHint></div></div>
+ <div id=walkMenu><button id=view3d>360° 거리</button><button id=viewPhoto hidden disabled>실제 사진</button><button id=photoCheck hidden>판독선 비교</button><button id=exitWalk>운행 복귀　G</button></div>
+ <div id=walkZoom><button id=zoomIn aria-label="확대">＋</button><button id=zoomReset>원래대로</button><button id=zoomOut aria-label="축소">−</button></div>
+ <div id=walkFoot><div id=photoSource></div><div id=walkSteps><button id=walkPrev aria-label="이전 지점">‹</button><div id=walkList></div><button id=walkNext aria-label="다음 지점">›</button></div></div>
+</section>
+<aside title="M · 지도 전환"><canvas id=map width=218 height=166></canvas><div id=area></div></aside>
+<div id=speed><strong id=km>0</strong> km/h</div>
+<div id=startHelp><kbd>W</kbd>출발 <kbd>A D</kbd>조향 <kbd>Space</kbd>제동</div>
+<div id=credit><a href="https://www.openstreetmap.org/copyright" target="_blank" rel=noopener>© OpenStreetMap contributors · ODbL</a><span>국토교통부 · 수원시</span><button id=quality>화질 표준　Q</button><button id=traceToggle>사진 판독선　L</button><button id=sourceOpen>자료 출처 ↗</button></div><footer></footer><div id=toast hidden></div>
+<dialog id=sources aria-labelledby=sourceTitle>
+<button id=sourceClose>닫기</button><small>수원택시　/　팔달문</small><p><a href="../sources.html#streets">상가와 도로 자료</a></p><h2 id=sourceTitle>지도와 건물 자료</h2><p><a href="../sources.html" target="_blank" rel="noopener">도로 보정 내역과 가공 지도 내려받기</a></p><section><h3>18 · 차선과 공원 경계</h3><p>낮은 연석을 넘어 인도까지 들어갈 수 있어요. 공원과 빈터 쪽 난간·화단 앞에서 멈춰 주세요. 도색과 경계는 게임용입니다.</p><h3>17c · 물가와 보행공간</h3><p>수면 앞에는 게임용 안전난간이 있습니다. 다리를 이용해 건너세요.</p><p>© OpenStreetMap contributors (ODbL 1.0) · Geofabrik 한국 2026년 12월 16일. 공원과 보행로, 주차장, 교육·공공·상업시설의 용도와 외곽을 참고했습니다. 포장, 조경, 가구와 차량, 승하차 공간은 게임용입니다. 정문 표시는 실제 출입 권한이나 현장 정문을 보증하지 않습니다.</p><a class=get download href="cover17.js">가공한 토지 이용 자료와 조경 배치</a> <a class=get download href="schools17.js">학교 경계 자료</a> <a class=get download href="shore17.js">물가 경계 자료</a> <a class=get download href="Estates17.json">단지 경계와 승하차 자료</a></section>
+<section><h3>택시 영업 · 베타 21</h3><p>인도를 오갈 수 있습니다. 아파트 단지에서는 정문 앞 승하차 공간을 이용하세요. 주행 중 물체에 부딪히면 후진하거나 R로 복귀하세요. 경수대로 지하차도는 양쪽 진입부까지만 구현돼 있습니다.</p></section><section><h3>효원로 278 · 외관 재현</h3><p>OpenStreetMap 53256238의 외곽을 기준으로 사용자가 제공한 준공 사진과 조감도를 대조해 직접 제작했습니다. 층고, 창호, 후면, 옥상과 광장 보도는 게임용 재구성입니다. 원본 사진과 상표 그래픽은 포함하지 않았습니다.</p></section><section><h3>도로와 성곽</h3><p><a href="https://www.openstreetmap.org/copyright" target="_blank" rel=noopener>© OpenStreetMap contributors</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel=noopener>ODbL 1.0</a></p>
+<p>2026년 12월 17일에 조회한 도로 중심선, 성곽, 횡단보도, 정류장 등을 선별해 게임 좌표로 변환했습니다. 아래에서 가공한 지도 데이터 전체를 받을 수 있습니다.</p>
+<a class=get id=osmFile download="Paldalmun-OSM.json">↓ 지도 데이터 받기　JSON</a></section>
+<section><h3>건물 배치와 규모</h3>
+<p><a href="https://www.vworld.kr/dtmk/dtmk_ntads_s002.do?svcCde=NA&amp;dsId=18" target="_blank" rel=noopener>국토교통부 GIS건물통합정보</a> · 2026년 12월 9일<br>브이월드 <a href="https://creativecommons.org/licenses/by/2.0/kr/deed.ko" target="_blank" rel=noopener>CC BY 2.0 KR</a> · <a href="https://www.data.go.kr/data/15083092/fileData.do" target="_blank" rel=noopener>공공데이터포털</a> <a href="https://www.kogl.or.kr/info/licenseType1.do" target="_blank" rel=noopener>공공누리 제1유형</a></p>
+<p>주변 건물 외곽선과 높이·층수를 선별해 게임 좌표로 바꿨습니다. 누락된 높이는 추정했고 외벽과 간판은 창작했습니다. 게임의 성문이나 정류장과 겹치거나 차도에 가까운 일부 소형 구조물은 생략했습니다.</p></section>
+<section><h3>정조로 교통시설</h3>
+<p>수원시청 <a href="https://www.data.go.kr/data/15028201/standard.do" target="_blank" rel=noopener>전국횡단보도표준데이터</a> · 2026년 5월 13일<br>수원시도시안전통합센터 <a href="https://www.data.go.kr/data/15028198/standard.do" target="_blank" rel=noopener>전국신호등표준데이터</a> · 2026년 5월 28일</p>
+<p>지도 원형 표식은 수원시 신호등 관리번호별 좌표입니다. 개별 지주 좌표는 확인되지 않아 3D 신호주를 배치하지 않았습니다. 운행 안내는 근처 횡단보도에 신호 주기를 대응한 게임 규칙입니다. 실제 운전용으로 쓸 수 없습니다.</p></section>
+<section><h3>팔달문 거리 사진과 노면 표시</h3>
+<p>한국관광공사 포토코리아 · Live Studio · 2024년 6월<br><a target="_blank" rel=noopener href="https://commons.wikimedia.org/wiki/File:Paldal_District,_Suwon.jpg">Paldal District, Suwon</a> · <a href="https://www.kogl.or.kr/info/licenseType1.do" target="_blank" rel=noopener>공공누리 제1유형</a></p>
+<p>공개 사진에서 식별한 표시를 OSM 기준점에 맞춰 투영했습니다. 가려진 구간과 공사 후 변경 사항은 미확인입니다. 원본 사진은 포함하지 않습니다.</p>
+<a class=get id=traceFile download="Paldalmun-markings.json">↓ 판독선 데이터　ODbL 1.0</a>
+<p>Mobius6 · 2024년 9월 29일 · <a href="https://commons.wikimedia.org/wiki/File:Paldalmun_20240929_002.jpg" target="_blank" rel=noopener>Paldalmun 002</a> · <a href="https://commons.wikimedia.org/wiki/File:Paldalmun_20240929_003.jpg" target="_blank" rel=noopener>003</a><br><a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ko" target="_blank" rel=noopener>CC BY-SA 4.0</a> · 두 원본 사진에 적용</p></section>
+<section><h3>노면과 외벽 재질</h3><p><a href="https://polyhaven.com/license" target="_blank" rel=noopener>Poly Haven · CC0 1.0</a><br>Rob Tuytel · Asphalt 02, Red Brick 03<br>Jan Burghardt · Pavement 04<br>Amal Kumar · Painted Plaster Wall</p></section>
+<section><h3>운임과 유가</h3><p><a href="https://www.suwon.go.kr/web/board/BD_board.view.do?bbsCd=1042&amp;seq=20230531194421589" target="_blank" rel=noopener>수원시 2023년 7월 요금 조정</a> · <a href="https://www.gg.go.kr/opendata/openDataContent.do?decodeIdx=5101&amp;gg_content_idx=11486" target="_blank" rel=noopener>경기도 요금표</a><br><a href="https://www.opinet.co.kr/user/custapi/openApiInfoDtl.do?apiId=7" target="_blank" rel=noopener>오피넷 시군구 평균</a> · 인증된 수원시 값이 없으면 게임 기본가 사용</p></section>
+</dialog>
+<div id=commands hidden><div style="margin-bottom:14px"><a href="../index.html" style="color:#ffdb87;font-size:14px;padding:5px 0;display:inline-block">지역 선택</a>　<a href="../sources.html" target="_blank" rel="noopener" style="color:#92dff2">지도 자료</a></div><small>수원택시　/　조작 안내</small>
+<p>가속과 후진 <kbd>W　S</kbd></p><p>좌우 조향 <kbd>A　D</kbd></p><p>제동 <kbd>Space</kbd></p>
+<p>운전석 · 후방 <kbd>C</kbd></p><p>차량 관찰 · 복귀 <kbd>V</kbd></p><p>노을 · 눈 <kbd>N</kbd></p>
+<p>미니맵 · 전체 지도 <kbd>M</kbd></p><p>도로 복귀 <kbd>R</kbd></p><p>일시정지 <kbd>P</kbd></p><p>북측 · 남측 · 동측 · 정조로 <kbd>1 – 4</kbd></p>
+
+<p>화질　표준 · 높음 · 절전 <kbd>Q</kbd></p>
+<p>차고 · 전용 콜 · 운행 시각 <kbd>B</kbd></p><p>주유 · 긴급 연료 <kbd>F</kbd></p>
+<hr><p>구역 이동 시 현재 콜이 취소됩니다. 거리 보기에서는 잠시 정차합니다.</p><p>정조로 차로 수는 횡단보도 자료 기준입니다. 신호는 화면 왼쪽 위에서 확인하세요.</p><small>노란색은 승차, 청록색은 하차입니다.</small>
+<p>도움말 닫기 <kbd>H</kbd></p></div>
+<style>
+ #releaseStarts{position:fixed;z-index:9;top:100px;right:18px;display:grid;gap:.35rem;justify-items:end;max-width:min(45vw,32rem);font-size:14px;color:#fff}
+ #releaseMenu summary{margin-left:auto;width:fit-content;cursor:pointer;padding:.38rem .68rem;border-radius:8px;font-weight:650;border:1px solid #778da8;background:#0d192ae6;color:#ffe5a2} #releaseMenu[open]{padding:10px;border-radius:12px;background:#0c1b2de8} #releaseMenu[open] summary{margin-bottom:8px} #releaseStarts .buttons{margin-bottom:7px;display:flex;gap:.3rem;justify-content:flex-end;flex-wrap:wrap}
+ #releaseStarts button{font:inherit;color:#f6faff;background:#10243a;border:1px solid #819ab4;border-radius:7px;padding:.42rem .56rem;cursor:pointer}
+ #releaseStarts button[aria-pressed=true]{background:#ffc955;color:#132030}
+ #releaseScope{background:#0c1b2de8;border-radius:5px;padding:.27rem .45rem}
+ #traceToggle,#paldalAlleyHud,[data-code=KeyG],[data-code=KeyL]{display:none!important}
+ </style>
+ <section id="releaseStarts" aria-label="시작 지점"><details id="releaseMenu"><summary>출발지 변경</summary><a href="../index.html" style="color:#ffdb87;float:left;margin:.5em">구 선택</a><div class="buttons"><button type="button" data-start="court">효원로 278</button><button type="button" data-start="west">아트센터 서쪽</button><button type="button" data-start="east">효사랑육교</button><button type="button" data-start="apartments">인계동 효원로</button><button type="button" data-start="corridor">효원로 첫 블록</button><button type="button" data-start="civic">수원시청</button><button type="button" data-start="curb03081">시청 앞 정류장</button><button type="button" data-start="base">팔달문 운행</button></div><div id="releaseScope" role="status"></div></details></section>
+ <script src="../support.js"></script><script src="../shared/three.js"></script><script src="models.js"></script><script src="district-map.js"></script><script src="../shared/materials.js"></script><script src="courtyard.js"></script><script src="../shared/blocks19/load.js"></script><script src="../shared/detail35.js" data-area="P"></script><script src="pd36.js"></script><script src="game.js?v=21"></script><script src="cover17.js"></script><script src="shore17.js?v=18"></script><script src="../shared/ground17.js?v=21"></script><script src="../shared/shoreline17.js?v=18"></script><script src="schools17.js?v=18"></script><script src="../shared/schools17.js?v=18"></script><script src="edge18.js?v=18"></script><script src="../shared/edge18.js?v=18"></script><script src="../../city/decode-facade.js?v=21"></script><script data-zone="hg" src="../shared/detail31.js?v=21"></script><script src="street-start.js?v=21"></script><script src="facade33.js"></script><script src="block34.js"></script><script src="../shared/load35.js"></script></html>

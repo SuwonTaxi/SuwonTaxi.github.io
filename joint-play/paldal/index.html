@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'self'"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%23101b28%27/%3E%3Cpath d=%27M4 22v-6l3-2 3-6h12l3 6 3 2v6H4M10 14h12l-2-4h-8z%27 fill=%27%23ffcb58%27 fill-rule=%27evenodd%27/%3E%3C/svg%3E"><base href="../../northwest/"><title>수원택시 · 통합 운행 · 베타 26</title><link rel="stylesheet" href="hud37.css?v=a9ed48cb23c7"><style>#fleetDesk37 .look54{margin:0 0 14px;padding:12px 14px;background:#233449;border:1px solid #435268;border-radius:12px}#fleetDesk37 .look54 strong{margin-right:6px;color:#faf8f2}#fleetDesk37 .look54 .flex{align-items:center;flex-wrap:wrap}#fleetDesk37 .look54 small{display:block;margin:6px 0 0;color:#c7d6e3}#fleetDesk37 .look54 button.on{opacity:1}#info37 details a{color:#8bdeef}</style><link rel="stylesheet" href="credits55.css?v=147284fda668"></head><body data-start="pd"><div id="cab">
+ <div class="ride panel">
+   <div id="turn"><svg width="36" height="36" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"><path id="arrow" d="M18 30V6m-9 9 9-9 9 9"/></svg></div>
+   <div class="routeText"><div class="brand">수원택시 <span> / </span> <span id="name"></span></div><strong id="task" aria-live="polite">승객을 찾는 중</strong></div>
+   <div class="guide"><b id="away"></b><span id="advice"></span></div>
+ </div>
+ <div class="bank panel"><span id="time37"></span><span id="n37"></span><b id="meter37"></b></div>
+ <div class="controls panel"><button id="routes"><kbd>M</kbd> 운행</button><button id="cam19">시점</button><button id="cars"><kbd>V</kbd> 차고</button><button id="pause19"></button><button id="help37" aria-label="조작 안내">?</button></div>
+ <button class="mapbox panel" id="showmap" aria-label="전체 지도와 콜"><canvas id="map" width="430" height="360"></canvas><span><strong id="road"></strong><kbd>M</kbd></span></button>
+ <div class="speedbox panel"><div class="speedrow"><span id="gear"></span><strong id="speed">0</strong><span>km/h</span><span id="cycle"></span></div>
+   <button id="fuel"><span id="litre"></span><kbd>F</kbd></button><div class="line37"><i id="bar37"></i></div></div>
+ <div id="prompt37" role="status"></div>
+ <div id="copy">© <a href="sources.html" target="_blank" rel="noopener">OpenStreetMap contributors · ODbL</a><button data-credits>저작권</button></div>
+ <div hidden><span id="hint"></span></div>
+</div>
+<dialog id="planner37" class="panel pane">
+ <div class="panelhead"><div><small>수원택시　/　통합 운행</small><h2>운행 지도</h2></div><div class="plan-right"><button data-credits>저작권</button><button class="close37" aria-label="닫기">×</button></div></div>
+ <div class="plannerBody">
+ <div class="plot"><canvas id="big37" width="1100" height="880" aria-label="수원시 네 구 운행 지도"></canvas><div class="legend37"><i></i>출발　<span>●</span> 도착　 <b>▲</b> 내 택시</div></div>
+ <div class="form37">
+ <label for="origin37">출발 위치</label><select id="origin37"></select>
+ <label for="target37">승객 목적지</label><select id="target37"></select>
+ <div id="plan37"></div><button class="yellow" id="take37">콜 받기</button><button id="free37">자유주행</button>
+ <details id="more37"><summary>다른 거리 둘러보기</summary><select id="pick" aria-label="세부 출발 위치"></select><div><button id="go">여기서 출발</button><button id="flip">반대 방향</button></div></details>
+ <button class="link37" id="nearest37">가까운 주유소 찾기</button>
+ </div></div>
+</dialog>
+<dialog id="info37" class="panel pane" aria-label="운전 안내 및 저작권">
+ <div class="panelhead"><b class="brand55">수원택시 <span>베타 26</span></b><button class="close37" aria-label="닫기">×</button></div>
+<div role="tablist" aria-label="수원택시 안내" class="tabs55">
+<button type="button" role="tab" id="guideTab55" aria-selected="true" aria-controls="guide55">운전 안내</button>
+<button type="button" role="tab" id="rightsTab55" aria-selected="false" aria-controls="credits55" tabindex="-1">저작권</button>
+</div>
+<div role="tabpanel" id="guide55" aria-labelledby="guideTab55"><p>노란 원에 멈춰 승객을 태우고 청록색 원에 정차하면 요금이 정산돼요. 구 경계를 지나도 운행이 계속됩니다.</p>
+ <p class="fine37">도로의 가는 화살표는 주행 방향을 알려 줘요. 회전 표시는 지도에 있는 차로 정보와 통행 제한을 참고했어요. 실제 노면과 다를 수 있어요.</p>
+ <p class="fine37">가로수와 가로등, 신호 기둥과 정류장, 표지판은 세게 부딪히면 넘어져요. 무너진 신호는 해당 기둥만 꺼집니다. 시설은 게임을 새로 불러오면 복구돼요.</p>
+ <div class="keys37"><span>가속 · 후진 · 조향</span><b>W A S D　/　방향키</b><span>제동</span><b>Space</b><span>지도 · 새 콜</span><b>M　/　Enter</b><span>시점 · 좌우 보기</span><b>C　/　Z X</b><span>차고 · 주유</span><b>V　/　F</b><span>도로 복귀 · 일시정지</span><b>R　/　P</b><span>눈 · 화질</span><b>N　/　Q</b></div>
+ <div class="flex37"><button id="q32">화질 표준</button><button id="weather37">눈 켜기</button><button id="rates37">미터기</button></div>
+ <p class="fine37">PC 키보드용 · 게임용 정차 위치와 차선, 모의 신호를 사용합니다. 지도에서 출발지를 옮기거나 운행을 바꾸면 진행 중인 콜은 취소됩니다.</p>
+ <details><summary>이전 상세 장면 보관함</summary><p class="fine37">개별 건물과 기존 코스를 비교할 수 있는 베타 21 별도 장면입니다. 현재 콜은 이어지지 않습니다.</p><a href="../joint-play/paldal/scene21.html">팔달 상세 장면</a>　<a href="../joint-play/yeongtong/scene21.html">영통 상세 장면</a></details>
+</div>
+<div role="tabpanel" id="credits55" aria-labelledby="rightsTab55" hidden tabindex="0"><section id="cab54"><h3>택시 외관</h3><p class="author"><a target="_blank" rel="noopener noreferrer" href="https://sketchfab.com/3d-models/hyundai-sonata-2009-c70f45518af94a90865c925f4dc32195">hyundai Sonata 2009</a><br>L95XP (@I95XP) · Sketchfab · <a target="_blank" rel="noopener noreferrer" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p><p class="author"><a target="_blank" rel="noopener noreferrer" href="https://sketchfab.com/3d-models/hyundai-sonata-2024-8c598aaad3a144a28513cc8933922d8b">Hyundai Sonata 2024</a><br>Nieve5677 (@niev) · Sketchfab · <a target="_blank" rel="noopener noreferrer" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+<p>두 모델의 크기와 재질을 조정하고 메시를 줄였습니다. 배지와 문자를 제거하고 택시 표시등, 번호판, 등화, 조향과 바퀴 회전을 구현했습니다.</p>
+<p>NF의 휠과 타이어는 직접 제작한 부품으로 전부 교체했습니다. DN8은 주간주행등과 길이를 조정했습니다.</p>
+<p>원작자와 제조사의 공식 제휴나 보증을 뜻하지 않습니다. <a target="_blank" rel="noopener noreferrer" href="licenses55.txt">원문 고지와 변경 내역</a> · <a target="_blank" rel="noopener noreferrer" href="https://creativecommons.org/licenses/by/4.0/legalcode.en#s5">면책 조건</a></p></section><section><h3>수원 지도와 건물</h3><p>© <a target="_blank" rel="noopener noreferrer" href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · <a target="_blank" rel="noopener noreferrer" href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a><br><a target="_blank" rel="noopener noreferrer" href="https://docs.overturemaps.org/attribution/">© Overture Maps Foundation and contributors</a><br><a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.5281/zenodo.8174931">Qian Shi 외, 동아시아 건물 윤곽</a> · <a target="_blank" rel="noopener noreferrer" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+<p>국토교통부 GIS건물통합정보 및 공개 지도 자료를 게임 좌표로 변환하고 도로 폭, 건물 경계와 공원 지형을 조정했습니다. 실제 교통 안내로 쓸 수 없습니다.</p></section><section><h3>렌더링과 재질</h3><p><a target="_blank" rel="noopener noreferrer" href="licenses55.txt">Three.js · MIT</a> © 2010–2023 three.js authors<br><a target="_blank" rel="noopener noreferrer" href="https://polyhaven.com/license">Poly Haven · CC0</a> 및 직접 만든 재질</p></section><a href="sources.html" class="full55" rel="noopener" target="_blank">전체 출처와 가공 지도 자료<span aria-hidden="true">↗</span></a></div>
+</dialog>
+<dialog id="receipt37" class="panel pane">
+ <small>운행 완료</small><h2 id="won37"></h2><div id="ride37"></div><p id="stat37"></p><div class="flex37"><button class="yellow" id="next37">다음 콜　↵</button><button id="keep37">자유주행</button></div>
+</dialog>
+<div id="err"><strong>수원택시</strong><span>네 구의 도로와 택시를 불러오는 중입니다</span></div>
+<script src="boot.js?v=739471373067"></script><script src="packed55.js?v=0ebcc321680e"></script></body></html>

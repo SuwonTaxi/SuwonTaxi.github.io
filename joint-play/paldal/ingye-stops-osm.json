@@ -1,0 +1,20 @@
+{
+  "source": "© OpenStreetMap contributors",
+  "license": "ODbL 1.0 https://opendatacommons.org/licenses/odbl/1-0/",
+  "sourceLinks": [
+    "https://www.openstreetmap.org/node/9359969024"
+  ],
+  "modification": "Filtered shelter stops and added route association; coordinates unaltered",
+  "data": [
+    {
+      "id": 9359969024,
+      "ref": "03081",
+      "name": "수원시청 · 수원일자리센터",
+      "lat": 37.2628333,
+      "lon": 127.0281548,
+      "way": 1500646123,
+      "osmVersion": 7,
+      "date": "2026-07-31T11:03:19Z"
+    }
+  ]
+}
