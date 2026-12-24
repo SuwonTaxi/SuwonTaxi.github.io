@@ -2,6 +2,7 @@
 // The two previous ledgers are read once and never changed by this scene.
 ;(()=>{
 'use strict'
+try { localStorage.removeItem('suwon.review.cab54') } catch {}
 const tiers=['오래된 택시','중고 중형','최신','고급','리무진'],costs=[0,36000,84000,180000,360000]
 const fuels={K015:'LPG',B027:'휘발유'},defaults={K015:1050,B027:1750}
 const fareNames=['중형 표준','모범·대형승용 기준','게임 예약 정액']
@@ -104,7 +105,7 @@ function state(){
 function tune(){
  if(!installed)return
  const c=current
- drive.tune(c.a/100,c.b/100,c.t/100);cabStyle54.tune(c)
+ drive.tune(c.a/100,c.b/100,c.t/100)
  // Keep the unified collision dimensions across the prototype fleet.
  taxi.getObjectByName('ffad14')?.material.color.setHex(c.color)
 }
@@ -279,8 +280,8 @@ function garage(){
     '<small>'+fareNames[c.kind]+' · 전용 콜 '+c.call+'<br>'+(isOwned?'보유 중 · 잔량 ':'인도 시 ')+fixed(tanks[c.id])+' L</small>'+
     action('car'+c.id,label,isSelected||locked||(!isOwned&&cash<c.price),'buy')+'</article>'
  }).join('')
- return cabStyle54.controls(current,locked,action)+'<div class="flex">'+tiers.map((label,i)=>chip('tier'+i,label,tier===i)).join('')+'</div>'+
-   '<div class="fleet">'+cards+'</div><small>등급별 성능은 게임 수치입니다. 차량 카드는 기본 차체로 표시하며, 선택한 외관은 운행 화면에서 확인할 수 있습니다.</small>'+
+ return '<div class="flex">'+tiers.map((label,i)=>chip('tier'+i,label,tier===i)).join('')+'</div>'+
+   '<div class="fleet">'+cards+'</div><small>등급별 성능은 게임 수치입니다.</small>'+
    '<div class="flex">'+action('offer',current.call+' 전용 콜',locked,offer&&!party?'on':'')+
    Object.keys(requirements).map(n=>action('group'+n,partyName(+n),locked||!allows(current,n),party===+n?'on':'')).join('')+'</div>'+
    '<p>'+(locked?'빈차로 완전히 정차하면 차량과 콜을 바꿀 수 있습니다.':offer?'다음 운행은 '+(party?partyName(party):current.call)+' 전용 콜입니다. 선택을 해제하면 일반 콜로 돌아갑니다.':'전용 콜에서 승차감과 안전 운전에 따라 보너스를 받습니다.')+'</p>'
@@ -356,14 +357,12 @@ function open(which='garage'){
  if(dlg.open)return
  tab=which;tier=current.tier;render();dlg.showModal();dlg.scrollTop=0
 }
-dlg.addEventListener('refresh54',()=>{if(dlg.open&&tab==='garage')render()})
 dlg.addEventListener('close',()=>{persist();document.activeElement?.blur()})
 dlg.addEventListener('click',e=>{
  const btn=e.target.closest('button[data-key]')
  if(!dlg.open||!btn||btn.disabled||!dlg.contains(btn)||token!==serial)return
  const k=btn.dataset.key
  let note=''
- if(k.startsWith('look54-')&&stopped()){cabStyle54.choose(k.slice(7),current);render();return}
  if(k==='close'){dlg.close();return}
  if(['garage','fuel','meter'].includes(k)){tab=k;dlg.scrollTop=0}
  if(k.startsWith('tier'))tier=+k.slice(4)

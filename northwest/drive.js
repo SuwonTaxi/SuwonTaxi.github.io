@@ -113,6 +113,15 @@ const tiles=new Map(),tileSize=225;
 function tile(a){let k=Math.floor(a[0]/tileSize)*1000+Math.floor(a[1]/tileSize);if(!tiles.has(k))tiles.set(k,{a:[],b:[],p:[],z:[]});return tiles.get(k)}
 for(let e of segments)tile(e.a).a.push(e);
 for(const [id,[shape]]of Object.entries(NW32.shifts))D.buildings[id]=shape;
+// Sekwon-ro frontage clearance. Shared mesh and collision rings. Game adjustment only.
+;(()=>{
+ for(const [id,side,prior,adjusted,roof]of [[20889,1,[[-188.835,2167.343],[-171.39,2174.358],[-168.649,2167.61],[-186.103,2160.596],[-188.835,2167.343]],[[-187.80632,2165.61607],[-170.07928,2171.13117],[-168.649,2167.61],[-184.87423,2161.08979],[-187.80632,2165.61607]],[-178.314224,2166.216885,0.927797,0.373086,9.68544,3.47598]],[20950,1,[[-391.28,2091.653],[-380.744,2096.448],[-375.459,2084.916],[-378.243,2083.651],[-375.139,2076.87],[-382.882,2073.341],[-385.995,2080.122],[-391.28,2091.653]],[[-390.54636,2090.05231],[-379.67214,2094.10917],[-375.459,2084.916],[-378.243,2083.651],[-375.139,2076.87],[-382.882,2073.341],[-385.995,2080.122],[-390.54636,2090.05231]],[-382.156922,2084.263479,0.416622,-0.90908,15.9696,5.6784]],[21326,1,[[288.807,2313.985],[311.067,2320.722],[316.114,2304.163],[308.806,2301.966],[307.848,2305.073],[302.154,2303.353],[300.718,2308.081],[291.459,2305.284],[288.807,2313.985]],[[289.44415,2311.89457],[311.87778,2318.06188],[316.114,2304.163],[308.806,2301.966],[307.848,2305.073],[302.154,2303.353],[300.718,2308.081],[291.459,2305.284],[289.44415,2311.89457]],[302.71797,2311.679366,0.957125,0.289674,15.09984,5.54064]],[23372,3,[[-17.633,2246.075],[-8.277,2249.704],[-2.991,2236.175],[-12.356,2232.546],[-17.633,2246.075]],[[-17.633,2246.075],[-8.277,2249.704],[-3.6127,2237.76619],[-13.32385,2235.02735],[-17.633,2246.075]],[-10.649682,2242.163059,0.363387,-0.931638,11.20858,7.53252]]]){
+  const [ring,holes]=D.buildings[id],row=BLOCKS28[id]
+  if(holes.length||NW32.below[id]||NW32.shifts[id]||row[4]!==side||window.exterior47?.bounds49?.[id]||window.city37?.covered?.has(id)||JSON.stringify(ring)!==JSON.stringify(prior))throw Error('Unexpected Sekwon-ro block '+id)
+  ring.forEach((pt,i)=>{pt[0]=adjusted[i][0];pt[1]=adjusted[i][1]})
+  row[8]=roof
+ }
+})()
 for(let [i,b] of D.buildings.entries())tile(b[0][0]).b.push(i);
 // R44. Local edits only, in the projected coordinates of the R42 map.
 // © OpenStreetMap contributors (ODbL). Reflector sizes are game art.
@@ -522,7 +531,7 @@ const exteriors28=(()=>{
    g.computeVertexNormals();g.computeBoundingSphere()
    const m=new T.Mesh(g,material);m.castShadow=true;m.receiveShadow=true;parent.add(m)
   }
-  return {face,bind}
+  return {face,bind,get ends55(){return pos.length}}
  }
  return {batch,texture}
 })()
@@ -1037,7 +1046,7 @@ function bake(t){
  window.centres40?.bake(t,quad,tri)
  window.median44.bake(t,quad,tri)
  const palette=[0xc9bcaa,0xb4bcba,0xaaa499,0xc6c5bd,0xb9b3a4];
- for(let id of t.b){
+ const footprints55=[];for(let id of t.b){footprints55.push([id,V.length,mat28.ends55]);
   if(window.exterior47?.use(id,t)||visible35.has(id)||window.city37?.covered.has(id))continue;
   const [p,holes]=D.buildings[id],row=BLOCKS28[id]
   if(row){(NW32.below[id]?passage32:district28)(id,p,holes,row,mat28,quad,tri,xyz);continue}
@@ -1048,7 +1057,7 @@ function bake(t){
   const points=v.concat(...holes.map(a=>a.slice(0,-1))),vect=q=>q.map(x=>new T.Vector2(...x));
   for(const [i,j,k]of T.ShapeUtils.triangulateShape(vect(v),holes.map(a=>vect(a.slice(0,-1)))))tri(xyz(points[i],h),xyz(points[j],h),xyz(points[k],h),0xb3b8b1)
  }
- let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(V,3));g.setAttribute('color',new T.Float32BufferAttribute(F,3));g.computeVertexNormals();g.computeBoundingSphere();let mesh=new T.Mesh(g,mat);mesh.receiveShadow=true;mat28.bind(mesh);window.exterior47?.attach(T,t,mesh,id=>visible35.has(id)||window.city37?.covered.has(id));window.centres40?.attach?.(t,mesh);return mesh
+ let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(V,3));g.setAttribute('color',new T.Float32BufferAttribute(F,3));g.computeVertexNormals();g.computeBoundingSphere();let mesh=new T.Mesh(g,mat);mesh.receiveShadow=true;mat28.bind(mesh);mesh.userData.footprints55=footprints55;window.exterior47?.attach(T,t,mesh,id=>visible35.has(id)||window.city37?.covered.has(id));window.centres40?.attach?.(t,mesh);return mesh
 }
 // Keep each drawable in its original tile. Add that tile to the camera's working
 // set if a long segment reaches beyond the normal one-tile halo. The same mesh
@@ -1388,12 +1397,12 @@ const rear32=new T.WebGLRenderTarget(384,106),rearCam32=new T.PerspectiveCamera(
 const mirror32=new T.Mesh(new T.PlaneGeometry(.252,.067),new T.MeshBasicMaterial({map:rear32.texture,side:T.DoubleSide}))
 mirror32.scale.x=-1;mirror32.position.set(.39,.195,-.661);cabin.add(mirror32)
 let last32=-Infinity,quality32=1
-function drawMirror32(rise){
+function drawMirror32(rise,base55){
  const now=performance.now()
  if(!inside){last32=-Infinity;return}
  if(now-last32<(quality32===0?210:95)&&!test)return
- rearCam32.position.set(x-sin(yaw)*2.3,1.32+y-2.3*rise,z+cos(yaw)*2.3)
- rearCam32.lookAt(x-sin(yaw)*20,1.185+y-20*rise,z+cos(yaw)*20)
+ rearCam32.position.set(x-sin(yaw)*2.3,1.32+y+base55-2.3*rise,z+cos(yaw)*2.3)
+ rearCam32.lookAt(x-sin(yaw)*20,1.185+y+base55-20*rise,z+cos(yaw)*20)
  cabin.visible=false;renderer.setRenderTarget(rear32);renderer.shadowMap.autoUpdate=false
  renderer.render(scene,rearCam32)
  renderer.shadowMap.autoUpdate=true;renderer.setRenderTarget(null);cabin.visible=true;last32=now
@@ -1536,7 +1545,7 @@ function lot24(a,b,h,t){return lotChecks24.some(fn=>fn(a,b,h,t))}
 function tick(dt,input){
  let gas=input?.g??(+!!(keys.KeyW||keys.ArrowUp)- +!!(keys.KeyS||keys.ArrowDown)),turn=input?.t??(+!!(keys.KeyD||keys.ArrowRight)- +!!(keys.KeyA||keys.ArrowLeft));
  if(window.econ37?.empty&&!test)gas=0;
- let old=yaw;yaw+=drive.step(dt,gas,turn,input?.brake??+!!keys.Space);
+ let old=yaw;yaw+=drive.step(dt,gas,turn,input?.brake??+!!keys.Space,surface55.gradient(x,z,sin(yaw),-cos(yaw)));
  let v=drive.speed(),a=x+sin(yaw)*v*dt,b=z-cos(yaw)*v*dt,q=near(a,b,y,edge);
  q=NW.access(a,b,y,edge,q)
  if(window.econ37?.access)q=econ37.access(a,b,y,edge,q)
@@ -1786,15 +1795,18 @@ function followHeight(s,c,rise){
  return window.levels38?.follow(x,z,y,height)??height
 }
 
+const surface55=window.Relief55
+window.ReliefGraphics55.install({T,scene,renderer,cam,taxi,cabin,sky,ground})
 function render(){
  streams40.clock.value=performance.now()*.001;stream();terrain32.draw(x,z);verge32.draw(x,z);impact38.draw(x,z);
  const s=sin(yaw),c=cos(yaw);taxi.visible=!inside;cabin.visible=inside;cabin.position.y=-.031;
  const [height53,slope53,roll53]=park53.view(x,z,s,c,y)
- taxi.position.set(x,y+.045+height53,z);const e22=segments[edge],rise=height53>0?slope53:(e22.samples?levels38.slope39(e22,((x-e22.a[0])*e22.dx+(z-e22.a[1])*e22.dz)/e22.L):(e22.b[2]-e22.a[2])/e22.L)*(e22.dx*s-e22.dz*c)
- taxi.rotation.set(Math.atan(rise),-yaw,roll53,'YXZ');cabStyle54.sync(height53)
+ const base55=surface55.y(x,z), grade55=surface55.gradient(x,z,s,-c), bank55=surface55.gradient(x,z,c,s,3)
+ taxi.position.set(x,y+.045+height53+base55,z);const e22=segments[edge],local55=height53>0?slope53:(e22.samples?levels38.slope39(e22,((x-e22.a[0])*e22.dx+(z-e22.a[1])*e22.dz)/e22.L):(e22.b[2]-e22.a[2])/e22.L)*(e22.dx*s-e22.dz*c)
+ const rise=local55+grade55;taxi.rotation.set(Math.atan(rise),-yaw,roll53+Math.atan(bank55),'YXZ')
  if(inside){cam.position.set(x-.347*c+.29*s,1.51+y,z-.347*s-.29*c);cam.lookAt(cam.position.x+13*s,y+.82+rise*13,cam.position.z-13*c)}
- else{const lift=followHeight(s,c,rise);cam.position.set(x-s*8.8,y+lift-rise*8.8,z+c*8.8);cam.lookAt(x+s*10,y+.67+rise*10,z-c*10)}
- window.cab37?.camera(s,c,rise);cam.position.y+=height53;sky.position.copy(cam.position);sun.position.set(x-70,y+64,z-36);sun.target.position.set(x,y,z);
+ else{const lift=followHeight(s,c,local55);cam.position.set(x-s*8.8,y+lift-rise*8.8,z+c*8.8);cam.lookAt(x+s*10,y+.67+rise*10,z-c*10)}
+ window.cab37?.camera(s,c,rise);cam.position.y+=height53+base55;sky.position.copy(cam.position);sun.position.set(x-70,y+64+base55,z-36);sun.target.position.set(x,y+base55,z);
  const e=segments[edge],r=R[e.i];roadLights.show(x,z,y,yaw,r[1]);$('name').textContent=D.wards[r[0]];$('road').textContent=window.levels38?.label(e.i)||r[6]||'이름 없는 연결로';$('speed').textContent=round(abs(drive.speed())*3.6);
  let remain=0,nearest=1e9,aim='',left=0;
  for(let i=currentRoute.length-1;i>=0;i--){
@@ -1810,7 +1822,7 @@ function render(){
  if(bay)$('hint').textContent=abs(drive.speed())<.12?'정문 승하차 위치 · 정차':'정문 승하차 위치 · 감속'
  else if(curr.stop!==undefined)$('hint').textContent='청록색 정차면 · '+round(len([x,z],NW.stops[curr.stop].center))+' m'
  }
- status19();map();window.cab37?.draw();drawMirror32(rise);renderer.render(scene,cam)
+ status19();map();window.cab37?.draw();drawMirror32(rise,base55+height53);renderer.render(scene,cam)
 }
 // Keep all route choices but group them by how people choose a start.
 for (const [n,w,title] of [[11193138110,554658432,'송정로 · 주경기장 남서쪽'],[10716311336,775449274,'팔달로 · 횡단 구간']]) {

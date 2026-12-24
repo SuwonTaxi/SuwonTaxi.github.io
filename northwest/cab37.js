@@ -471,7 +471,7 @@ cabLight.position.set(-.11,.16,-.14);cabin.add(cabLight)
  }
  onkeyup=e=>keys[e.code]=false
  function tick(dt,m){
-   clock+=dt;spin(wheels,drive.speed()<0?-m:m,drive.steering());cabStyle54.tick(drive.speed()<0?-m:m,drive.steering());const speed=abs(drive.speed())*3.6
+   clock+=dt;spin(wheels,drive.speed()<0?-m:m,drive.steering());const speed=abs(drive.speed())*3.6
    econ37.tick(dt,m,speed)
    if(clock>safeTime){checkpoint();safeTime=clock+.9}
    nav=checkNav()

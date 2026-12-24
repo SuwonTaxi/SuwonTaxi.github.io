@@ -1,0 +1,332 @@
+/* Shared terrain offset. Existing structure heights stay relative to the underlying surface. */
+window.ReliefGraphics55=(()=>{
+ 'use strict'
+ const limit=(a,b)=>Math.min(Math.max(0,a),b)
+ function sample(g,x,z){
+  let u=limit((x-g.x0)/g.step,g.nx-1),v=limit((z-g.z0)/g.step,g.nz-1)
+  let i=Math.min(g.nx-2,Math.floor(u)),j=Math.min(g.nz-2,Math.floor(v)),k=j*g.nx+i
+  u-=i;v-=j
+  const a=g.values,t=a[k],b=a[k+1],c=a[k+g.nx],d=a[k+g.nx+1]
+  return u+v<=1?t+(b-t)*u+(c-t)*v:d+(c-d)*(1-u)+(b-d)*(1-v)
+ }
+ // Split large faces before displacing them. A single elevation at each end of a
+ // 250-m road strip would let the paint, terrain and ramps cross one another.
+ // Split x, z and then each cell diagonal. Every resulting face follows a single
+ // linear piece of the same height field used by the camera and road query.
+ function cut(poly,axis,line){
+  const low=[],high=[]
+  let a=poly[poly.length-1],h=(axis===1?a[0]+a[2]:a[axis])-line
+  for(const p of poly){
+   let r=(axis===1?p[0]+p[2]:p[axis])-line
+   if(h*r<0){
+    const q=[],u=h/(h-r)
+    for(let n=0;n<a.length;n++)q[n]=a[n]+(p[n]-a[n])*u
+    if(axis!==1)q[axis]=line
+    low.push(q);high.push(q)
+   }
+   if(r<=0)low.push(p)
+   if(r>=0)high.push(p)
+   h=r;a=p
+  }
+  return [low,high]
+ }
+ function split(g,poly,emit,index=0){
+  if(poly.length<3)return
+  if(index===3){emit(poly);return}
+  const axis=index===0?0:index===1?2:1,base=axis===0?g.x0:axis===2?g.z0:g.x0+g.z0
+  let lo=Infinity,hi=-Infinity
+  for(const a of poly){
+   const s=axis===1?a[0]+a[2]:a[axis]
+   if(s<lo)lo=s
+   if(s>hi)hi=s
+  }
+  let line=base+(Math.floor((lo+1e-6-base)/g.step)+1)*g.step
+  for(;line<hi-1e-6;line+=g.step){
+   const [a,b]=cut(poly,axis,line)
+   split(g,a,emit,index+1);poly=b
+  }
+  split(g,poly,emit,index+1)
+ }
+ function tessellate(T,g,geo){
+  const attrs=Object.entries(geo.attributes)
+  if(!attrs.length||attrs[0][0]!=='position'||attrs.some(([,a])=>a.isInterleavedBufferAttribute||a.normalized))return
+  if(geo.groups.length||geo.index||geo.drawRange.start||isFinite(geo.drawRange.count))return
+  const p=geo.attributes.position.array,n=p.length,tmp=attrs.map(()=>[])
+  function read(i){
+   let a=[]
+   for(let j=0;j<attrs.length;j++){
+    const x=attrs[j][1]
+    for(let k=0;k<x.itemSize;k++)a.push(x.array[i*x.itemSize+k])
+   }
+   return a
+  }
+  function push(q){
+   let i=0
+   for(let j=0;j<attrs.length;j++)for(let k=0;k<attrs[j][1].itemSize;k++)tmp[j].push(q[i++])
+  }
+  const emit=poly=>{for(let i=2;i<poly.length;i++){push(poly[0]);push(poly[i-1]);push(poly[i])}}
+  let count=0
+  const s=g.step,ix=1/s
+  for(let i=0;i<n;i+=9){
+   const a=p[i],b=p[i+2],c=p[i+3],d=p[i+5],e=p[i+6],f=p[i+8]
+   const j=i/3
+   // Skip uncut triangles without creating any per-vertex objects.
+   const u=Math.floor((a-g.x0)*ix),v=Math.floor((b-g.z0)*ix)
+   const x=g.x0+u*s,z=g.z0+v*s
+   const top=geo.attributes.anchorRel55?.array[2*j+1]
+   if((top>0&&Math.min(p[i+1],p[i+4],p[i+7])>=top)||
+      (c>=x&&c<=x+s&&e>=x&&e<=x+s&&d>=z&&d<=z+s&&f>=z&&f<=z+s&&
+      (Math.max(a+b,c+d,e+f)<=x+z+s||Math.min(a+b,c+d,e+f)>=x+z+s))){
+    for(let h=0;h<attrs.length;h++){
+     const row=attrs[h][1]
+     for(let m=j*row.itemSize;m<(j+3)*row.itemSize;m++)tmp[h].push(row.array[m])
+    }
+   }else{split(g,[read(j),read(j+1),read(j+2)],emit);count++}
+  }
+  if(!count)return
+  for(let i=0;i<attrs.length;i++){
+   const [name,a]=attrs[i]
+   geo.setAttribute(name,new T.BufferAttribute(new a.array.constructor(tmp[i]),a.itemSize))
+  }
+  geo.computeBoundingSphere()
+ }
+ function groundTiles(T,scene,grid,source,floor,ready){
+  const n=16,tile=grid.step*n,original=source.geometry.attributes.position.array
+  const boxes=[],cache=new Map()
+  for(let i=0;i<original.length;i+=9){
+   let a=[...original.subarray(i,i+3)],b=[...original.subarray(i+3,i+6)],c=[...original.subarray(i+6,i+9)]
+   boxes.push([Math.min(a[0],b[0],c[0]),Math.max(a[0],b[0],c[0]),Math.min(a[2],b[2],c[2]),Math.max(a[2],b[2],c[2]),[a,b,c]])
+  }
+  source.visible=false
+  if(floor)floor.visible=false
+  const draw=new T.Group()
+  draw.name='Terrain 55 · visible blocks'
+  scene.add(draw)
+  const push=(out,a,b,c)=>out.push(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2])
+  function addTo(group,out,layer){
+   if(!out.length)return
+   let geo=new T.BufferGeometry()
+   geo.setAttribute('position',new T.Float32BufferAttribute(out,3))
+   geo.computeVertexNormals()
+   let obj=new T.Mesh(geo,layer.material)
+   obj.receiveShadow=layer.receiveShadow
+   obj.name='Terrain 55 · '+(layer===source?'ground':'floor')
+   ready.add(geo);group.add(obj)
+  }
+  function build(i,j){
+   const a=grid.x0+i*tile,b=grid.z0+j*tile,c=a+tile,d=b+tile
+   const out=[],group=new T.Group()
+   const emit=q=>{for(let l=2;l<q.length;l++)push(out,q[0],q[l-1],q[l])}
+   for(let k=0;k<boxes.length;k++){
+    const r=boxes[k]
+    if(r[0]>=c||r[1]<=a||r[2]>=d||r[3]<=b)continue
+    let q=r[4]
+    if(r[0]<a)q=cut(q,0,a)[1]
+    if(r[1]>c&&q.length)q=cut(q,0,c)[0]
+    if(r[2]<b&&q.length)q=cut(q,2,b)[1]
+    if(r[3]>d&&q.length)q=cut(q,2,d)[0]
+    split(grid,q,emit)
+   }
+   addTo(group,out,source)
+   if(floor){
+    const arr=[],h=floor.geometry.attributes.position.getY(0),s=grid.step
+    for(let ix=0;ix<n;ix++)for(let iz=0;iz<n;iz++){
+     const x=a+s*ix,z=b+s*iz
+     arr.push(x,h,z,x,h,z+s,x+s,h,z,x+s,h,z,x,h,z+s,x+s,h,z+s)
+    }
+    addTo(group,arr,floor)
+   }
+   draw.add(group)
+   return group
+  }
+  let last=''
+  return camera=>{
+   const px=camera.position.x,pz=camera.position.z,r=Math.min(1450,camera.far)+8
+   const i0=Math.floor((px-r-grid.x0)/tile),j0=Math.floor((pz-r-grid.z0)/tile)
+   const i1=Math.floor((px+r-grid.x0)/tile),j1=Math.floor((pz+r-grid.z0)/tile)
+   const row=[i0,j0,i1,j1].join()
+   if(last===row)return
+   last=row
+   const keys=new Set()
+   for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){
+    const key=i*10000+j;keys.add(key)
+    if(!cache.has(key))cache.set(key,build(i,j))
+   }
+   for(const [k,group]of cache)if(!keys.has(k)){
+    draw.remove(group)
+    for(const child of group.children)child.geometry.dispose()
+    cache.delete(k)
+   }
+  }
+ }
+ const header=[
+  'attribute vec2 anchorRel55;',
+  'uniform highp sampler2D relGrid55;',
+  'uniform vec4 relBox55;',
+  'uniform float relStep55;',
+  'float relY55(vec2 p){',
+  ' vec2 l=clamp((p-relBox55.xy)/relStep55,vec2(0.),relBox55.zw-1.);',
+  ' vec2 low=min(floor(l),relBox55.zw-2.); vec2 t=l-low;',
+  ' if(t.x+t.y>1.){low+=vec2(1.); t-=vec2(1.);}',
+  ' vec2 center=low+vec2(.5);',
+  ' float a=texture2D(relGrid55,center/relBox55.zw).r;',
+  ' float b=texture2D(relGrid55,(center+vec2(sign(t.x),0.))/relBox55.zw).r;',
+  ' float c=texture2D(relGrid55,(center+vec2(0.,sign(t.y)))/relBox55.zw).r;',
+  ' return a+dot(abs(t),vec2(b-a,c-a));',
+  '}',''
+ ].join('\n')
+ function install({T,scene,renderer,cam,taxi,cabin,sky,ground,grid=window.Relief55.grid}){
+  if(scene.userData.relief55)return scene.userData.relief55
+  const {values,x0,z0,step,nx,nz}=grid
+  if(values.length!==nx*nz||step<8||nx<2||nz<2)throw Error('Relief grid dimensions')
+  let max=0
+  for(let i=0;i<values.length;i++)max=Math.max(max,Math.abs(values[i]))
+  if(!Number.isFinite(max))throw Error('Invalid relief')
+  const texture=new T.DataTexture(values instanceof Float32Array?values:Float32Array.from(values),nx,nz,T.RedFormat,T.FloatType)
+  texture.minFilter=texture.magFilter=T.NearestFilter
+  texture.generateMipmaps=false;texture.needsUpdate=true
+  const uniforms={relGrid55:{value:texture},relStep55:{value:step},relBox55:{value:new T.Vector4(x0,z0,nx,nz)}}
+  const counters={compiled:0,unsupported:0,processed:0,preSplit:0,postSplit:0,mapPeak:max,blocks:0,models:0}
+  const objects=new WeakSet(),ready=new WeakSet(),checked=new WeakSet()
+  const noWorld=new Set([sky,cam,taxi,cabin,ground])
+  const floor=scene.children.find(o=>o.geometry?.attributes?.position?.count===6&&o.geometry.attributes.position.getX(0)===-16000&&o.geometry.attributes.position.getY(0)===-16)
+  if(floor)noWorld.add(floor)
+  const draw=groundTiles(T,scene,grid,ground,floor,ready)
+  const project=T.ShaderChunk.project_vertex.replace('mvPosition = modelViewMatrix * mvPosition;',[
+   'vec3 relW55=(modelMatrix*mvPosition).xyz;',
+   'float heightRel55 = relY55(relW55.xz);',
+   'if(anchorRel55.y>0.)heightRel55=mix(heightRel55,anchorRel55.x,clamp(relW55.y/anchorRel55.y,0.,1.));',
+   'mvPosition = modelViewMatrix * mvPosition;',
+   'mvPosition.xyz += viewMatrix[1].xyz * heightRel55;'
+  ].join('\n'))
+  const world=T.ShaderChunk.worldpos_vertex.replace('worldPosition = modelMatrix * worldPosition;',
+   'worldPosition = modelMatrix * worldPosition;\n worldPosition.y += heightRel55;')
+  if(!project.includes('heightRel55')||!world.includes('heightRel55'))throw Error('Unsupported renderer')
+  function patch(m){
+   if(!m||checked.has(m))return
+   if(Array.isArray(m)){m.forEach(patch);return}
+   checked.add(m)
+   const orig=m.onBeforeCompile,originalKey=m.customProgramCacheKey()
+   m.customProgramCacheKey=()=>originalKey+'|relief55'
+   m.onBeforeCompile=function(s,r){
+    orig.call(this,s,r)
+    if(!s.vertexShader.includes('#include <project_vertex>')){counters.unsupported++;return}
+    Object.assign(s.uniforms,uniforms)
+    s.vertexShader=header+s.vertexShader.replace('#include <project_vertex>',project).replace('#include <worldpos_vertex>',world)
+    counters.compiled++
+   }
+   m.needsUpdate=true
+  }
+  const shadow=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking})
+  patch(shadow)
+  const identity=new T.Matrix4()
+  // Keep upper floors level while letting the foundation land on the slope.
+  // A per-building anchor is shared by shell, roof and window atlas batches.
+  function anchor(x,z,x1,z1){
+   const h=sample(grid,(x+x1)/2,(z+z1)/2)
+   const rise=Math.max(Math.abs(h-sample(grid,x,z)),Math.abs(h-sample(grid,x1,z)),
+    Math.abs(h-sample(grid,x,z1)),Math.abs(h-sample(grid,x1,z1)))
+   return [h,Math.max(3.6,rise*1.75)]
+  }
+  function fill(arr,a,b,q){for(let i=a/3*2;i<b/3*2;i+=2){arr[i]=q[0];arr[i+1]=q[1]}}
+  const rooted=new WeakSet()
+  function attachAnchors(o){
+   const list=o.userData?.footprints55
+   if(list?.length){
+    const parts=[o.geometry,o.children[0]?.material?.map===exteriors28.texture?o.children[0].geometry:null]
+    const tags=parts.map(g=>g&&new Float32Array(g.attributes.position.count*2))
+    for(let k=0;k<list.length;k++){
+     const a=list[k],poly=CITY.buildings[a[0]][0]
+     if(!poly.length)continue
+     let x=Infinity,z=Infinity,x1=-Infinity,z1=-Infinity
+     for(const p of poly){x=Math.min(x,p[0]);z=Math.min(z,p[1]);x1=Math.max(x1,p[0]);z1=Math.max(z1,p[1])}
+     const q=anchor(x,z,x1,z1)
+     for(let i=0;i<2;i++){
+      if(!parts[i])continue
+      const start=a[i+1],end=list[k+1]?.[i+1]??parts[i].attributes.position.array.length
+      if(end>start)fill(tags[i],start,end,q)
+     }
+     counters.blocks++
+    }
+    parts.forEach((g,i)=>{if(g)g.setAttribute('anchorRel55',new T.BufferAttribute(tags[i],2))})
+    return
+   }
+   if(!/^(?:district |block |shell47-|Sindong_)/.test(o.name))return
+   const box=new T.Box3().setFromObject(o),l=box.min,r=box.max
+   if(box.isEmpty()||r.y-l.y<4||r.x-l.x>180||r.z-l.z>180)return
+   const q=anchor(l.x,l.z,r.x,r.z)
+   o.traverse(p=>{
+    if(!p.isMesh||p.geometry.attributes.anchorRel55)return
+    const n=p.geometry.attributes.position.count,tags=new Float32Array(n*2)
+    fill(tags,0,n*3,q)
+    p.geometry.setAttribute('anchorRel55',new T.BufferAttribute(tags,2))
+   })
+   counters.models++
+  }
+  // WebGL frustum tests happen before the custom vertex stage. Bound the extra
+  // displacement using nearby terrain cells, not the city's highest mountain.
+  const padded=new WeakMap(),center=new T.Vector3()
+  function bound(o){
+   if(!o.frustumCulled)return
+   const obj=o.isInstancedMesh?o:o.geometry
+   let row=padded.get(o)
+   if(!row||row.g!==obj){
+    if(!obj.boundingSphere)obj.computeBoundingSphere()
+    if(!obj.boundingSphere)return
+    const sphere=obj.boundingSphere.clone()
+    row={g:obj,sphere,x:Infinity,z:Infinity,scale:0}
+    padded.set(o,row)
+    if(!o.isInstancedMesh)o.boundingSphere=sphere.clone()
+   }
+   center.copy(row.sphere.center).applyMatrix4(o.matrixWorld)
+   const scale=Math.max(.001,o.matrixWorld.getMaxScaleOnAxis())
+   if(Math.abs(row.x-center.x)<8&&Math.abs(row.z-center.z)<8&&scale===row.scale)return
+   row.x=center.x;row.z=center.z;row.scale=scale
+   const margin=o.geometry.attributes.anchorRel55?190:9,r=row.sphere.radius*scale+margin
+   let pad=0
+   if(r>900)pad=max
+   else{
+    const a=limit(Math.floor((row.x-r-x0)/step),nx-1),b=limit(Math.ceil((row.x+r-x0)/step),nx-1)
+    const c=limit(Math.floor((row.z-r-z0)/step),nz-1),d=limit(Math.ceil((row.z+r-z0)/step),nz-1)
+    for(let j=c;j<=d;j++)for(let i=a;i<=b;i++)pad=Math.max(pad,Math.abs(values[j*nx+i]))
+   }
+   o.boundingSphere.radius=row.sphere.radius+(pad+.1)/scale
+  }
+  function visit(o){
+   if(!o.visible||noWorld.has(o))return
+   if(!rooted.has(o)){rooted.add(o);attachAnchors(o)}
+   if(o.geometry&&o.material){
+    patch(o.material)
+    if(!objects.has(o)){
+     objects.add(o);counters.processed++
+     if(o.castShadow){
+      if(!o.customDepthMaterial)o.customDepthMaterial=shadow
+      else patch(o.customDepthMaterial)
+     }
+     const geo=o.geometry
+     if(!ready.has(geo)&&o.isMesh&&!o.isInstancedMesh&&o.matrixWorld.equals(identity)&&!geo.index){
+      ready.add(geo)
+      counters.preSplit+=geo.attributes.position.count/3
+      tessellate(T,grid,geo)
+      counters.postSplit+=geo.attributes.position.count/3
+     }
+    }
+    bound(o)
+   }else if(o.isPointLight&&o.parent===scene){
+    // Scene-level headlamps, not the cabin lights attached to the driver's camera.
+    o.updateMatrixWorld(true)
+    o.matrixWorld.elements[13]+=sample(grid,o.position.x,o.position.z)
+   }
+   for(const child of o.children)visit(child)
+  }
+  const previous=scene.onBeforeRender
+  scene.onBeforeRender=function(r,s,c,...args){
+   previous.call(this,r,s,c,...args)
+   draw(c)
+   for(const o of scene.children)visit(o)
+  }
+  scene.userData.relief55=counters
+  return counters
+ }
+ return {install,sample}
+})()
