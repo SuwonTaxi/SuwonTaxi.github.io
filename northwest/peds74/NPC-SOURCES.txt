@@ -1,0 +1,35 @@
+Suwon Taxi | Adult NPCs | 원본/권리
+MakeHuman/MPFB의 CC0 모델 생성 자산 및 CC0 공식 에셋 팩을 사용했다. 인물 체형·얼굴·포즈, 애니메이션, 일부 텍스처 색상 및 무브랜드 자전거·킥보드 형상은 이 패키지에서 조립·변형·작성했다. 프로그램 코드·원본 아카이브는 배포하지 않는다. 실제 인물·브랜드를 의도적으로 복제하지 않았다. CC0 출처 고지는 권고용으로 동봉한다.
+- https://static.makehumancommunity.org/about/license.html
+- https://github.com/makehumancommunity/mpfb2/blob/master/LICENSE.ASSETS.md
+- https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html
+- https://static.makehumancommunity.org/assets/assetpacks/shirts01.html
+- https://static.makehumancommunity.org/assets/assetpacks/pants01.html
+- https://static.makehumancommunity.org/assets/assetpacks/hair01.html
+- https://static.makehumancommunity.org/assets/assetpacks/shoes01.html
+
+
+Three.js r160 GLTFLoader and BufferGeometryUtils.toTrianglesDrawMode (bundled for the existing THREE global; shared texture cache, local animation and skinning controls added).
+https://github.com/mrdoob/three.js/tree/r160/examples/jsm
+
+The MIT License
+
+Copyright © 2010-2023 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.

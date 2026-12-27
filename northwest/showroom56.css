@@ -1,0 +1,162 @@
+/* The showroom is an independent top-layer dialog. Its controls never style the HUD. */
+#showroom56 {
+  --accent: #ffcc56;
+  --line: #33485d;
+  --hint: #adbed1;
+  --space: clamp(14px,1.65vw,24px);
+  width: min(1120px,96vw);
+  max-width: 96vw;
+  max-height: 94vh;
+  max-height: 94dvh;
+  background: #0d1c2b;
+  color: #f3f8ff;
+  padding: 0;
+  border: 1px solid #40586e;
+  border-radius: 20px;
+  box-shadow: 0 20px 80px #0009;
+  font: 14px/1.45 system-ui,"Malgun Gothic",sans-serif;
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+  color-scheme: dark;
+  scrollbar-width: thin;
+}
+#showroom56::backdrop { background:#050f1dbd; backdrop-filter:blur(5px) }
+#showroom56 * { box-sizing:border-box }
+#showroom56 :is(h2,h3,p,dl,dd) { margin:0 }
+#showroom56 button {
+  background:transparent; padding:8px 12px; border:1px solid transparent;
+  font:inherit; font-size:13px; font-weight:650; border-radius:9px; cursor:pointer;
+  line-height:1.4; letter-spacing:-.02em; color:inherit; min-height:32px;
+}
+#showroom56 button:not(:disabled):hover { background-color:#ffffff10 }
+#showroom56 button:disabled { cursor:default; opacity:.5 }
+#showroom56 button:focus-visible,#showroom56 canvas:focus-visible { outline:2px solid #60e7de; outline-offset:-2px }
+#showroom56 header,#showroom56 nav,#showroom56 .s56-logo,#showroom56 .s56-turn,#showroom56 .s56-nav,
+#showroom56 .s56-paint,#showroom56 .s56-top,#showroom56 .s56-bottom,#showroom56 .s56-filter { display:flex;align-items:center;gap:8px }
+#showroom56 header { padding:14px var(--space); border-bottom:1px solid var(--line); gap:16px; background:#142638 }
+#showroom56 .s56-logo { gap:11px }
+#showroom56 .s56-logo svg { width:36px; height:36px; color:#102236; background:var(--accent);border-radius:11px }
+#showroom56 h2 { font-size:21px; letter-spacing:-.04em; line-height:1.35 }
+#showroom56 .s56-balance { margin-left:auto; color:var(--accent); font-size:14px; font-weight:750 }
+#showroom56 nav { margin-left:8px; padding:3px; border-radius:10px; background:#0a1927; gap:1px }
+#showroom56 nav b { margin-left:5px }
+#showroom56 [data-mode] { color:var(--hint); padding:5px 14px; min-height:31px; border-radius:7px }
+#showroom56 [data-mode][aria-pressed=true] { color:white; background:#304861 }
+#showroom56 [data-mode][aria-pressed=true] b { color:var(--accent) }
+#showroom56 [data-close] { font-size:21px; line-height:1; border-color:#44596d; padding:4px 10px; height:34px }
+#showroom56 .s56-main { display:grid; grid-template-columns:minmax(0,1fr) clamp(325px,31vw,376px);
+  min-height:436px; height:clamp(436px,75vh,603px) }
+#showroom56 section { display:grid; grid-template-rows:minmax(0,1fr) auto auto; padding:var(--space); min-width:0; gap:14px }
+#showroom56 .s56-stand {
+  min-width:0; display:grid; grid-template-rows:auto minmax(0,1fr) auto;
+  background:radial-gradient(ellipse at 48% 64%, #c7d7dd22, transparent 62%),
+    linear-gradient(177deg, #182d43 4%,#324b61 43%,#618099 53%,#47647f 54%, #27405a 72%, #162a40 98%);
+  border-radius:15px; border:1px solid #344b63; overflow:hidden
+}
+#showroom56 .s56-top,#showroom56 .s56-bottom { padding:18px; justify-content:space-between; gap:12px }
+#showroom56 .s56-top { align-items:flex-start; padding-bottom:0 }
+#showroom56 .s56-top small { color:var(--accent); font-size:12px; font-weight:750;letter-spacing:.05em }
+#showroom56 h3 { font-size:clamp(21px,2.2vw,31px); font-weight:750; letter-spacing:-.04em; margin-top:2px; line-height:1.3 }
+#showroom56 .s56-turn { gap:0; flex-shrink:0; background:#08192b6b; border-radius:8px }
+#showroom56 .s56-turn button { font-size:12px; padding:6px 10px }
+#showroom56 .s56-studio { min-height:0; position:relative; display:grid; place-items:center }
+#showroom56 .s56-studio canvas { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:grab }
+#showroom56 .s56-studio canvas:active { cursor:grabbing }
+#showroom56 .s56-studio span { color:white; background:#102338; padding:7px 14px; border-radius:9px }
+#showroom56 .s56-bottom { padding-top:0 }
+#showroom56 .s56-bottom small { color:#dae6ef; font-size:12px }
+#showroom56 .s56-paint button { display:flex; align-items:center; gap:7px; background:#12283f; border-color:#506a81 }
+#showroom56 .s56-paint button[aria-pressed=true] { color:var(--accent); border-color:var(--accent) }
+#showroom56 .s56-paint i { width:16px; height:16px; border-radius:50%; border:1px solid #ffffff69; box-shadow:0 1px 2px #101c2d80 }
+#showroom56 dl { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; text-align:center }
+#showroom56 dl div { display:grid; gap:4px }
+#showroom56 dl div+div { border-left:1px solid var(--line) }
+#showroom56 dt { color:var(--hint); font-size:12px }
+#showroom56 dd { font-size:clamp(14px,1.32vw,18px); font-weight:700; white-space:nowrap }
+#showroom56 .s56-info { font-size:12px; color:var(--hint); text-align:center }
+#showroom56 aside { min-width:0; min-height:0; background:#122335; padding:var(--space) 0; border-left:1px solid var(--line); display:flex; flex-direction:column;gap:12px }
+#showroom56 .s56-nav, #showroom56 .s56-action, #showroom56 .s56-filter { padding:0 var(--space) }
+#showroom56 .s56-nav strong { font-size:16px; margin-right:auto }
+#showroom56 .s56-nav button { color:#d5e5f8; font-size:24px; line-height:1; padding:0; width:34px; border-color:#45596f }
+#showroom56 .s56-filter { gap:6px }
+#showroom56 .s56-filter button { flex:auto; padding:6px 4px; font-size:12px; background:#203449; color:#c5d3e3 }
+#showroom56 .s56-filter button[aria-pressed=true] { background:#334960; color:white }
+#showroom56 .s56-cars { display:flex; flex-flow:column nowrap; gap:7px; position:relative;
+  overflow:auto; overscroll-behavior:contain; flex:1; scrollbar-width:thin; scrollbar-color:#506882 #122335;
+  padding:0 calc(var(--space) - 6px) 0 var(--space); margin-right:6px }
+#showroom56 [data-car] { color:#e3eff9; flex:none; width:100%; display:grid; text-align:left; align-items:center;
+  grid-template-columns:auto 1fr auto; gap:7px 12px; background:#1b3045; border:1px solid #30475c; padding:11px 12px; border-radius:11px }
+#showroom56 [data-car][aria-pressed=true] { border-color:var(--accent); background:#2a3b4d }
+#showroom56 [data-car] i { color:#93a9bf; font-size:12px; font-style:normal; letter-spacing:.04em }
+#showroom56 [data-car][aria-pressed=true] :is(strong,i) { color:var(--accent) }
+#showroom56 [data-car] strong { display:block; font-size:15px; letter-spacing:-.02em }
+#showroom56 [data-car] small { display:block; font-size:12px; color:#b9ccdf; margin-top:3px; font-weight:500 }
+#showroom56 [data-car] b { font-size:12px }
+#showroom56 [data-car] b.s56-now { color:#62edd3 }
+#showroom56 .s56-compare { grid-column:1/-1; text-align:center; border-top:1px solid #647d9659; font-size:12px; padding-top:10px }
+#showroom56.s56-first [data-car] { padding:17px 14px; row-gap:14px }
+#showroom56.s56-first [data-car] strong { font-size:17px }
+#showroom56 .s56-action { padding-top:13px; border-top:1px solid var(--line) }
+#showroom56 .s56-action p { color:#c6d6e8; font-size:13px; text-align:center }
+#showroom56 [data-choose] { width:100%; padding:13px 8px; font-size:16px; background:var(--accent); color:#0c1f32; margin-top:9px; border-radius:10px }
+#showroom56 [data-choose]:not(:disabled):hover { background:#ffdc88 }
+#showroom56 [data-choose]:focus-visible { outline:2px solid #0e2639; outline-offset:-5px }
+@media(max-height:690px),(max-width:940px) {
+  #showroom56 { --space:13px }
+  #showroom56 .s56-top,#showroom56 .s56-bottom { padding-inline:12px }
+  #showroom56 .s56-top { padding-top:11px }
+  #showroom56 .s56-bottom { padding-bottom:11px }
+  #showroom56 .s56-bottom small { display:none }
+  #showroom56 :is(section,aside) { gap:9px }
+  #showroom56 dl div { gap:1px }
+  #showroom56 .s56-action { padding-top:9px }
+  #showroom56 [data-choose] { padding:10px 8px }
+}
+@media(max-width:760px) {
+  #showroom56 .s56-main { display:flex; flex-direction:column; height:auto; min-height:0 }
+  #showroom56 header { flex-wrap:wrap; gap:8px; padding:9px var(--space) }
+  #showroom56 nav { margin:0; order:2; width:100% }
+  #showroom56 nav button { flex:1 }
+  #showroom56 .s56-logo { gap:8px }
+  #showroom56 .s56-logo svg { width:29px; height:29px }
+  #showroom56 h2 { font-size:18px }
+  #showroom56 .s56-balance { font-size:12px }
+  #showroom56 section { grid-template-rows:clamp(220px,34vh,335px) auto auto }
+  #showroom56 aside { border:0; border-top:1px solid var(--line); display:grid; grid-template-columns:1fr }
+  #showroom56 .s56-cars { height:clamp(110px,calc(60vh - 275px),230px) }
+  #showroom56.s56-first .s56-nav { display:none }
+  #showroom56.s56-first .s56-cars { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); height:auto; margin:0; padding:0 var(--space) }
+  #showroom56.s56-first [data-car] { display:flex; flex-direction:column; text-align:center; justify-content:center; gap:8px; padding:10px 5px }
+  #showroom56.s56-first [data-car] :is(i,b) { display:none }
+  #showroom56.s56-first [data-car] strong { font-size:15px }
+  #showroom56 .s56-compare { font-size:11px; padding-top:7px }
+  #showroom56 .s56-filter button { padding-inline:9px }
+  #showroom56:not(.s56-first) .s56-nav { display:none }
+  #showroom56 .s56-turn button { padding:5px 7px; font-size:11px }
+  #showroom56 .s56-paint { gap:5px }
+  #showroom56 .s56-paint button { padding:6px 9px; font-size:12px }
+  #showroom56 dd { font-size:13px; letter-spacing:-.03em }
+  #showroom56 dt { font-size:11px }
+}
+@media(max-width:400px) {
+  #showroom56 { --space:9px }
+  #showroom56 h2 { font-size:16px }
+  #showroom56 h3 { font-size:17px }
+  #showroom56 .s56-paint button { font-size:11px; padding:5px }
+  #showroom56 .s56-turn { max-width:102px }
+  #showroom56 .s56-turn button { padding:4px; white-space:nowrap }
+  #showroom56 dd { font-size:12px }
+}
+@media(max-width:760px) and (max-height:760px){
+  #showroom56 { --space:9px }
+  #showroom56 :is(section,aside) { gap:7px }
+  #showroom56 [data-car] { padding:8px 10px }
+  #showroom56:not(.s56-first) .s56-logo { display:none }
+  #showroom56 nav { order:0; width:auto }
+  #showroom56 nav button { flex:auto; white-space:nowrap; padding-inline:8px }
+  #showroom56:not(.s56-first) .s56-cars { height:clamp(104px,calc(60vh - 302px),150px) }
+}
+@media(max-width:390px) and (max-height:760px){
+  #showroom56:not(.s56-first) .s56-balance { font-size:10px; flex:1; text-align:right }
+  #showroom56:not(.s56-first) header { gap:6px }
+}

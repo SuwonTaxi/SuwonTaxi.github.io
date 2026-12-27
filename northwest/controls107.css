@@ -1,0 +1,127 @@
+html.touch107 {
+  --drive107-edge: clamp(10px, 2.6vmin, 14px);
+  --drive107-width: min(42vw, 178px);
+  --drive107-floor: calc(var(--drive107-edge) + env(safe-area-inset-bottom, 0px));
+  --drive107-gap: clamp(5px, 1.7vmin, 8px);
+  --drive107-aux: 44px;
+  --drive107-main: clamp(54px, 17vmin, 70px);
+  --drive107-height: calc(var(--drive107-aux) + var(--drive107-gap) + var(--drive107-main) + var(--drive107-floor));
+}
+@media (orientation: portrait) {
+  html.touch107 { --drive107-floor: calc(22px + env(safe-area-inset-bottom, 0px)) }
+}
+.touch107 #drive107 {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+#drive107 > div {
+  position: absolute;
+  bottom: var(--drive107-floor);
+  width: var(--drive107-width);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: var(--drive107-aux) var(--drive107-main);
+  gap: var(--drive107-gap);
+}
+#drive107 .steer107 { left: calc(var(--drive107-edge) + env(safe-area-inset-left, 0px)) }
+#drive107 .pedals107 { right: calc(var(--drive107-edge) + env(safe-area-inset-right, 0px)) }
+#drive107 button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 0;
+  gap: 4px;
+  border: 1px solid #cee7ff73;
+  border-radius: 18px;
+  background: linear-gradient(160deg, #203750e0, #051525eb);
+  color: #f4f9ff;
+  font-size: clamp(13px, 3.5vmin, 16px);
+  font-weight: 760;
+  letter-spacing: -.035em;
+  line-height: 1.2;
+  box-shadow: inset 0 1px #fff2, inset 0 -3px #0003, 0 3px 10px #020b1538;
+  pointer-events: auto;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+#drive107 svg { width: 24px; height: 24px; stroke-width: 2; pointer-events: none }
+#drive107 .turn107 svg { width: 34px; height: 34px; stroke-width: 3.1 }
+#drive107 .look107, #drive107 .reverse107 {
+  flex-direction: row;
+  font-size: clamp(11px, 3vmin, 13px);
+  background: #081a2cce;
+  border-color: #c8deff55;
+  border-radius: 15px;
+}
+#drive107 .look107 svg, #drive107 .reverse107 svg { width: 17px; height: 17px }
+#drive107 .look107 svg { color: #b0ecff }
+#drive107.outside107 .look107 { visibility: hidden }
+#drive107 [data-drive107="ArrowUp"] {
+  grid-area: 1 / 2 / 3 / 3;
+  background: linear-gradient(155deg, #ffe392f7, #ffc247f2);
+  border-color: #ffedb9;
+  color: #201d15;
+  gap: 7px;
+}
+#drive107 [data-drive107="ArrowUp"] svg { width: 31px; height: 31px; stroke-width: 2.8 }
+#drive107 [data-drive107="Space"] { color: #fff3ed; border-color: #f8b3a5bd; background: linear-gradient(155deg, #693f47eb, #3b2634f0) }
+#drive107 [data-drive107="Space"] svg { color: #ffc5b8 }
+#drive107 button[aria-pressed="true"] {
+  background: var(--aqua, #49f0d6);
+  border-color: white;
+  color: #042a32;
+  box-shadow: inset 0 3px 5px #11485d3d, 0 0 0 2px #fff5;
+  transform: translateY(2px);
+}
+#drive107 [data-drive107="ArrowUp"][aria-pressed="true"] { background: #fff3c1; color: #452800 }
+#drive107 [data-drive107="Space"][aria-pressed="true"] { background: #ffab98; color: #321922 }
+#drive107 button[aria-pressed="true"] svg { color: inherit }
+#drive107[inert] { opacity: .38 }
+#drive107[inert] button { pointer-events: none }
+.touch107 #cab #prompt37[role="button"] {
+  pointer-events: auto;
+  cursor: pointer;
+  touch-action: manipulation;
+  min-height: 40px;
+  align-content: center;
+  background: #ffdc80;
+  color: #172638;
+  border-color: #fff2bd;
+  box-shadow: 0 3px 12px #07132740;
+  z-index: 3;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.touch107 #cab #prompt37[role="button"]:active { background: #fff2be }
+.touch107 #cab #dispatch57 #request107 { display: none }
+.touch107 #cab #dispatch57.d57-open:is([data-mode="waiting"],[data-mode="street"]) {
+  grid-template-columns: minmax(0,1.22fr) minmax(0,1fr);
+}
+.touch107 #cab #dispatch57.d57-open:is([data-mode="waiting"],[data-mode="street"]) .d57-skip {
+  grid-column: 1;
+  padding-inline: 1px;
+  font-size: 11px;
+  line-height: 1.2;
+  white-space: normal;
+  word-break: keep-all;
+}
+.touch107 #cab #dispatch57.d57-open:is([data-mode="waiting"],[data-mode="street"]) #request107 {
+  display: block;
+  grid-column: 2;
+  padding-inline: 1px;
+  background: var(--aqua, #49f0d6);
+  color: #0a2130;
+}
+.touch107 #guide55 .keys37 { display: none }
+.touch107 #guide55 #how107 { color: #ffda85 }

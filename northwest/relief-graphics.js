@@ -90,6 +90,78 @@ window.ReliefGraphics55=(()=>{
   }
   geo.computeBoundingSphere()
  }
+ // R86. A translated GLB once had only its existing corners displaced. Cut
+ // its lower faces in world space at the SAME triangles as the terrain. Leave
+ // original UVs, anchor levels, local axes, material and collision hull intact.
+ function fitBase86(T,g,o){
+  const geo=o.geometry, p=geo.attributes.position, index=geo.index?.array
+  if(!p||!p.count||geo.groups.length||geo.drawRange.start||isFinite(geo.drawRange.count))return 0
+  if(!geo.boundingBox)geo.computeBoundingBox()
+  const m=o.matrixWorld.elements, box=geo.boundingBox
+  // Select foundation-touching faces only. Upper floors and roof triangles stay untouched.
+  const highest=.28
+  if(m[1]===0&&m[9]===0&&m[5]>=0&&box.min.y*m[5]+m[13]>=highest)return 0
+  const attrs=Object.entries(geo.attributes)
+  if(attrs.some(([,a])=>a.isInterleavedBufferAttribute||(!a.normalized&&!(a.array instanceof Float32Array))||a.count!==p.count))return 0
+  const additions=attrs.map(()=>[]), ids=[], n=index?index.length:p.count, v=p.array
+  let changes=0, start=0, next=p.count
+  function untouched(stop){
+   if(index){for(let i=start;i<stop;i++)ids.push(index[i])}
+   else for(let i=start;i<stop;i++)ids.push(i)
+  }
+  function row(a,x,y,z){
+   const q=[x,y,z]
+   for(const [,b] of attrs)for(let i=0;i<b.itemSize;i++)q.push(b.array[a*b.itemSize+i])
+   return q
+  }
+  function add(q){
+   let k=3
+   for(let j=0;j<attrs.length;j++)for(let i=0;i<attrs[j][1].itemSize;i++)additions[j].push(q[k++])
+   return next++
+  }
+  function emit(points){
+   const a=add(points[0]);let b=add(points[1])
+   for(let i=2;i<points.length;i++){const c=add(points[i]);ids.push(a,b,c);b=c}
+  }
+  function crosses(lo,hi,origin){
+   return origin+(Math.floor((lo+1e-5-origin)/g.step)+1)*g.step<hi-1e-5
+  }
+  for(let k=0;k<n;k+=3){
+   const i=index?index[k]:k,j=index?index[k+1]:k+1,l=index?index[k+2]:k+2
+   const a=i*3,b=j*3,c=l*3
+   const ay=m[1]*v[a]+m[5]*v[a+1]+m[9]*v[a+2]+m[13]
+   const by=m[1]*v[b]+m[5]*v[b+1]+m[9]*v[b+2]+m[13]
+   const cy=m[1]*v[c]+m[5]*v[c+1]+m[9]*v[c+2]+m[13]
+   if(Math.min(ay,by,cy)>=highest)continue
+   const ax=m[0]*v[a]+m[4]*v[a+1]+m[8]*v[a+2]+m[12]
+   const bx=m[0]*v[b]+m[4]*v[b+1]+m[8]*v[b+2]+m[12]
+   const cx=m[0]*v[c]+m[4]*v[c+1]+m[8]*v[c+2]+m[12]
+   const az=m[2]*v[a]+m[6]*v[a+1]+m[10]*v[a+2]+m[14]
+   const bz=m[2]*v[b]+m[6]*v[b+1]+m[10]*v[b+2]+m[14]
+   const cz=m[2]*v[c]+m[6]*v[c+1]+m[10]*v[c+2]+m[14]
+   if(!crosses(Math.min(ax,bx,cx),Math.max(ax,bx,cx),g.x0)&&
+      !crosses(Math.min(az,bz,cz),Math.max(az,bz,cz),g.z0)&&
+      !crosses(Math.min(ax+az,bx+bz,cx+cz),Math.max(ax+az,bx+bz,cx+cz),g.x0+g.z0))continue
+   untouched(k);start=k+3;changes++
+   split(g,[row(i,ax,ay,az),row(j,bx,by,bz),row(l,cx,cy,cz)],emit)
+  }
+  if(!changes)return 0
+  untouched(n)
+  for(let j=0;j<attrs.length;j++){
+   const [key,a]=attrs[j],out=new a.array.constructor(a.array.length+additions[j].length)
+   out.set(a.array);out.set(additions[j],a.array.length)
+   geo.setAttribute(key,new T.BufferAttribute(out,a.itemSize,a.normalized))
+  }
+  geo.setIndex(ids)
+  return changes
+ }
+ function building86(o){
+  if(o.parent?.userData?.unit60!=null||o.name==='Plinth82'||o.name?.startsWith('shell47-'))return true
+  if(o.geometry.attributes.anchorRel55)for(let a=o.parent;a;a=a.parent)if(a.name?.startsWith('Exterior82 ')||a.userData.parcel90!=null)return true
+  return false
+ }
+
+
  function groundTiles(T,scene,grid,source,floor,ready){
   const n=16,tile=grid.step*n,original=source.geometry.attributes.position.array
   const boxes=[],cache=new Map()
@@ -186,7 +258,7 @@ window.ReliefGraphics55=(()=>{
   texture.minFilter=texture.magFilter=T.NearestFilter
   texture.generateMipmaps=false;texture.needsUpdate=true
   const uniforms={relGrid55:{value:texture},relStep55:{value:step},relBox55:{value:new T.Vector4(x0,z0,nx,nz)}}
-  const counters={compiled:0,unsupported:0,processed:0,preSplit:0,postSplit:0,mapPeak:max,blocks:0,models:0}
+  const counters={compiled:0,unsupported:0,processed:0,preSplit:0,postSplit:0,mapPeak:max,blocks:0,models:0,bases86:0,cuts86:0,extraTriangles86:0}
   const objects=new WeakSet(),ready=new WeakSet(),checked=new WeakSet()
   const noWorld=new Set([sky,cam,taxi,cabin,ground])
   const floor=scene.children.find(o=>o.geometry?.attributes?.position?.count===6&&o.geometry.attributes.position.getX(0)===-16000&&o.geometry.attributes.position.getY(0)===-16)
@@ -304,7 +376,12 @@ window.ReliefGraphics55=(()=>{
       else patch(o.customDepthMaterial)
      }
      const geo=o.geometry
-     if(!ready.has(geo)&&o.isMesh&&!o.isInstancedMesh&&o.matrixWorld.equals(identity)&&!geo.index){
+     if(!ready.has(geo)&&o.isMesh&&!o.isInstancedMesh&&building86(o)){
+      ready.add(geo)
+      const before=geo.index?.count??geo.attributes.position.count
+      const count=fitBase86(T,grid,o)
+      if(count){counters.bases86++;counters.cuts86+=count;counters.extraTriangles86+=(geo.index.count-before)/3}
+     }else if(!ready.has(geo)&&o.isMesh&&!o.isInstancedMesh&&o.matrixWorld.equals(identity)&&!geo.index){
       ready.add(geo)
       counters.preSplit+=geo.attributes.position.count/3
       tessellate(T,grid,geo)
@@ -319,11 +396,49 @@ window.ReliefGraphics55=(()=>{
    }
    for(const child of o.children)visit(child)
   }
+
+  // Static scenery has no movable children, lamps or render-time transforms.
+  // The first ordinary pass still does ALL the terrain processing. Keep native
+  // projection, culling, materials, visibility and shadow rendering per camera.
+  counters.fixed108={roots:0,nodes:0,matrices:0,visits:0,fallbacks:0}
+  function remember108(o){
+   const stats=counters.fixed108
+   let count=0,ok=true
+   o.traverse(v=>{
+    count++
+    if(!v.visible||!(v.isGroup||v.isMesh)||v.isSkinnedMesh||v.isInstancedMesh||
+       v.morphTargetInfluences||v.animations?.length||v.userData?.dynamic)ok=false
+   })
+   if(!ok||count<3||o.parent!==scene){o.fixed108=0;return}
+   const local=o.matrix.clone(),world=o.matrixWorld.clone(),parent=scene.matrixWorld.clone()
+   const n=o.children.length,original=o.updateMatrixWorld
+   stats.roots++;stats.nodes+=count;o.fixed108=2
+   o.updateMatrixWorld=function(force){
+    if(this.matrixAutoUpdate)this.updateMatrix()
+    if(this.fixed108===2&&this.parent===scene&&this.children.length===n&&
+       this.matrix.equals(local)&&this.matrixWorld.equals(world)&&scene.matrixWorld.equals(parent)){
+     this.matrixWorldNeedsUpdate=false
+     stats.matrices++
+     return
+    }
+    // Parent changes, root edits and explicit opt-outs restore normal updates.
+    this.fixed108=0;this.updateMatrixWorld=original;stats.fallbacks++
+    original.call(this,true)
+   }
+  }
   const previous=scene.onBeforeRender
   scene.onBeforeRender=function(r,s,c,...args){
    previous.call(this,r,s,c,...args)
-   draw(c)
-   for(const o of scene.children)visit(o)
+   // The mirrors are inside the main camera's padded terrain window.
+   // Let Three cull their smaller frusta without dropping and rebuilding the main grid.
+   const mirror=c!==cam&&(c.far===152||c.far===825)&&c.far<=cam.far&&
+     Math.abs(c.position.x-cam.position.x)<6&&Math.abs(c.position.z-cam.position.z)<6
+   draw(mirror?cam:c)
+   for(const o of scene.children){
+    if(o.fixed108===2){counters.fixed108.visits++;continue}
+    visit(o)
+    if(o.fixed108===1&&o.visible)remember108(o)
+   }
   }
   scene.userData.relief55=counters
   return counters

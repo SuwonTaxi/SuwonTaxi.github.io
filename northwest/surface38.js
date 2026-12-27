@@ -74,8 +74,8 @@
   for(const [key,mt,instances,receive,cast,order]of data['c'+id]){
    if(!geo.has(key)){
     const [pos,ind,norm,uv,c,groups,nc]=data['g'+key],g=new T.BufferGeometry()
-    const add=(k,a,n)=>{if(a?.length)g.setAttribute(k,new T.Float32BufferAttribute(a,n))}
-    add('position',pos,3);if(ind?.length)g.setIndex(ind);add('uv',uv,2);add('color',c,nc||3);add('normal',norm,3)
+    const add=(k,a,n)=>{if(a?.length)g.setAttribute(k,Array.isArray(a)?new T.Float32BufferAttribute(a,n):new T.BufferAttribute(a,n))}
+    add('position',pos,3);if(ind?.length)g.setIndex(Array.isArray(ind)?ind:new T.BufferAttribute(ind,1));add('uv',uv,2);add('color',c,nc||3);add('normal',norm,3)
     if(!norm)g.computeVertexNormals()
     for(const row of groups||[])g.addGroup(row.start,row.count,row.materialIndex)
     g.computeBoundingSphere();geo.set(key,g)
@@ -83,7 +83,10 @@
    const mat=Array.isArray(mt)?mt.map(material):material(mt)
    const m=new T.InstancedMesh(geo.get(key),mat,instances.length)
    const matrix=new T.Matrix4(),color=new T.Color()
-   for(let i=0;i<instances.length;i++){
+   if(instances.matrices){
+    m.instanceMatrix.array.set(instances.matrices)
+    m.instanceColor=new T.InstancedBufferAttribute(instances.colors,3)
+   }else for(let i=0;i<instances.length;i++){
     const [a,b]=instances[i];m.setMatrixAt(i,matrix.fromArray(a));m.setColorAt(i,color.fromArray(b))
    }
    m.computeBoundingSphere();m.receiveShadow=!!receive;m.castShadow=!!cast;m.renderOrder=order;group.add(m)

@@ -1,0 +1,537 @@
+/* Mobile HUD only. Keep the existing live map, meter, phone, controller and dialogs. */
+html.touch107 {
+  -webkit-text-size-adjust:100%;
+  text-size-adjust:100%;
+  overscroll-behavior:none;
+  --pad107:clamp(6px,1.2vmin,14px);
+  --t107:calc(env(safe-area-inset-top,0px) + var(--pad107));
+  --r107:calc(env(safe-area-inset-right,0px) + var(--pad107));
+  --b107:calc(env(safe-area-inset-bottom,0px) + var(--pad107));
+  --l107:calc(env(safe-area-inset-left,0px) + var(--pad107));
+  --w107:calc(100vw - var(--l107) - var(--r107));
+  --h107:calc(100vh - var(--t107) - var(--b107));
+  --feet107:var(--drive107-height,calc(140px + env(safe-area-inset-bottom,0px)));
+  --clear107:calc(var(--h107) + var(--b107) - var(--feet107) - 5px);
+}
+@supports (height:100dvh) {
+  html.touch107 { --h107:calc(100dvh - var(--t107) - var(--b107)) }
+}
+html.touch107 :is(button,summary,a,select) { touch-action:manipulation; -webkit-tap-highlight-color:#aacef728 }
+html.touch107 :is(button,summary) { -webkit-user-select:none; user-select:none }
+html.touch107 button:active:not(:disabled) { filter:brightness(1.2) }
+html.touch107 body>canvas { touch-action:none }
+
+/* The background can bleed into a cutout. Interactive items stay within the safe rect. */
+html.touch107 #depart56 .welcome56 { width:min(600px,86vw,var(--w107)); padding-block:var(--t107) var(--b107) }
+html.touch107 #issue56 { flex-wrap:wrap }
+html.touch107 #reload56 { min-height:44px }
+html.touch107 #title77 #source77 { min-height:40px; margin-top:8px; padding-inline:4px; font-size:14px }
+html.touch107 #title77 .launch77 { max-width:var(--w107) }
+html.touch107 #title77 .action77 { max-width:100% }
+@media (min-aspect-ratio:6/5) {
+  html.touch107 #title77 { --u:clamp(.36px,min(.092vw,.157vh),1px) }
+  html.touch107 #title77 .launch77 {
+    left:calc(var(--l107) + 5vw);
+    top:max(var(--t107),calc(var(--t107) + var(--h107) * .5 - 170 * var(--u) - 19px));
+    padding-bottom:var(--b107)
+  }
+}
+@media (max-aspect-ratio:6/5) {
+  html.touch107 #title77 { --u:min(.155vw,.099vh,1px) }
+  html.touch107 #title77 .launch77 {
+    left:calc(var(--l107) + var(--w107) / 2); transform:translateX(-50%);
+    top:auto; bottom:calc(var(--b107) + 5vh)
+  }
+}
+
+/* One layout for both camera modes. The wide dashboard duplicates these readouts. */
+html.touch107 #cab {
+  --nav107:clamp(146px,calc(var(--w107) * .253),270px);
+  --call107:clamp(174px,calc(var(--w107) * .267),255px);
+  --ride107:clamp(52px,10.8vh,66px);
+  --map107:clamp(49px,min(24vh,calc(var(--nav107) * .61),calc(var(--clear107) - var(--ride107) - 37px)),165px);
+  --tool107:48px;
+  --middle107:calc(100% - var(--nav107) - var(--call107) - 12px);
+  inset:var(--t107) var(--r107) var(--b107) var(--l107);
+  -webkit-user-select:none;
+  user-select:none;
+}
+html.touch107 #cab #dash77, html.touch107 #cab kbd,
+html.touch107 #cab .ride .brand, html.touch107 #cab #cycle { display:none }
+html.touch107 #cab>.panel {
+  backdrop-filter:none;
+  background:linear-gradient(135deg,#0e2436f7,#091a2bee);
+  border:1px solid #c5e6ff40; border-radius:14px;
+  box-shadow:0 2px 8px #0002
+}
+html.touch107 #cab .ride {
+  inset:0 auto auto 0; width:var(--nav107); height:var(--ride107);
+  display:grid; grid-template-columns:auto minmax(0,1fr);
+  grid-template-rows:1fr 1fr; align-items:center; gap:0 7px;
+  padding:5px 9px; border-radius:14px 14px 0 0; border-bottom:0
+}
+html.touch107 #cab #turn { grid-row:1 / span 2; width:clamp(28px,4vw,40px); height:auto; aspect-ratio:1 }
+html.touch107 #cab #turn svg { width:76%; height:auto }
+html.touch107 #cab .routeText { min-width:0; align-self:end }
+html.touch107 #cab #task { font-size:clamp(13px,1.8vw,16px); line-height:1.4; margin:0 }
+html.touch107 #cab .guide {
+  grid-column:2; align-self:start; min-width:0; justify-content:flex-start;
+  padding:1px 0; border:0; gap:5px
+}
+html.touch107 #cab .guide :is(b,span) { font-size:clamp(11px,1.65vw,13px); line-height:1.4; white-space:nowrap }
+html.touch107 #cab .mapbox {
+  display:block; inset:var(--ride107) auto auto 0; width:var(--nav107); height:var(--map107);
+  border-radius:0 0 12px 12px; padding:0
+}
+html.touch107 #cab #map { width:100%; height:100%; object-fit:cover; object-position:50% 65% }
+html.touch107 #cab .mapbox>span {
+  position:absolute; bottom:0; left:0; width:100%; padding:9px 7px 3px;
+  background:linear-gradient(transparent,#061523e8)
+}
+html.touch107 #cab #road { font-size:clamp(11px,1.5vw,13px); max-width:100%; line-height:1.3 }
+
+/* The upper menu stays in the same place when expanded. */
+html.touch107 #cab .controls {
+  inset:0 0 auto auto; display:grid; width:var(--call107);
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr) 42px;
+  grid-auto-rows:calc(var(--tool107) - 6px);
+  gap:0; padding:2px; background:#091a2bf2; z-index:5
+}
+html.touch107 #cab .controls button {
+  min-width:0; padding:0 1px; display:block; white-space:nowrap;
+  width:100%; height:100%; font-size:clamp(12px,1.7vw,14px); letter-spacing:-.035em
+}
+html.touch107 #cab .controls button#cam19 { display:block !important; grid-area:1 / 1 }
+html.touch107 #cab .controls #options77 { display:block; grid-area:1 / 3; font:21px/1 "Segoe UI",sans-serif }
+html.touch107 #cab .controls:not(.opened77)>button:not(#cam19,#options77) { display:none }
+html.touch107 #cab .controls.opened77 {
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr) 40px; gap:2px;
+  max-height:var(--clear107); overflow-y:auto; pointer-events:auto; touch-action:pan-y
+}
+html.touch107 #cab .opened77 button:not(#options77) { background:#234059 }
+html.touch107 #cab .opened77 #help37 { font-size:17px }
+html.touch107 #cab .opened77~#dispatch57 { visibility:hidden }
+
+/* Time, trip fare, route notices and the fuel button don't share the pedals. */
+html.touch107 #cab .bank, html.touch107 #cab #prompt37 {
+  left:calc(var(--nav107) + 6px); right:calc(var(--call107) + 6px);
+  bottom:auto; margin-inline:auto; width:max-content; max-width:min(380px,var(--middle107));
+  transform:none; text-align:center; border-radius:11px; text-shadow:none
+}
+html.touch107 #cab .bank {
+  display:flex; top:0; padding:6px 10px; gap:7px; font-size:12px;
+  background:#081827e8; overflow:hidden
+}
+html.touch107 #cab .bank #time37 {
+  color:var(--gold); padding-right:7px; border-right:1px solid #accce147;
+  font:bold 14px/1.3 Arial,sans-serif; letter-spacing:.01em
+}
+html.touch107 #cab .bank #n37 { display:inline; color:#b4ccdc }
+html.touch107 #cab .bank #meter37 { display:inline; font-size:14px; overflow:hidden; text-overflow:ellipsis }
+html.touch107 #cab #prompt37 {
+  top:42px; padding:7px 10px; font-size:clamp(12px,1.65vw,14px);
+  line-height:1.35; background:#0b1b2cee; overflow-wrap:anywhere
+}
+html.touch107 #cab .speedbox {
+  display:block; inset:auto auto 0 50%; transform:translateX(-50%);
+  width:clamp(155px,24vw,200px); padding:6px 10px 8px; border-radius:15px
+}
+html.touch107 #cab .speedrow { gap:6px; justify-content:flex-end; line-height:1.1 }
+html.touch107 #cab .speedrow>span { font-size:11px; color:#c4d2dd }
+html.touch107 #cab .speedrow #gear { font-size:13px; color:var(--aqua); margin-right:auto; padding:3px 6px }
+html.touch107 #cab #speed { font-size:clamp(23px,3.1vw,32px) }
+html.touch107 #cab #fuel { padding:0; margin:3px 0 5px; font-size:12px; line-height:1.25; justify-content:center }
+html.touch107 #cab #fuel::before { content:""; position:absolute; inset:0; border-radius:14px }
+html.touch107 #cab #fuel:active::before { background:#53e8ca25 }
+html.touch107 #cab .line37 { height:4px }
+
+/* Auto-opening offers sit below the menu. Preserve countdown and accept/skip even
+   when phone57 detects a tiny desktop slot. Keep the details independently scrollable. */
+html.touch107 body #cab #dispatch57 {
+  position:absolute; inset:calc(var(--tool107) + 5px) 0 auto auto;
+  min-width:0; max-width:none; width:var(--call107); height:auto;
+  max-height:max(90px,calc(var(--clear107) - var(--tool107) - 5px));
+  pointer-events:auto; touch-action:pan-y; border-radius:14px;
+  background:linear-gradient(145deg,#17384aff,#0a1c2df5);
+  border:1px solid #c4dfef52; padding:2px 6px; box-shadow:0 3px 10px #0003;
+  gap:0 5px; letter-spacing:-.03em
+}
+html.touch107 body #cab #dispatch57::before, html.touch107 body #cab #dispatch57::after,
+html.touch107 #cab #dispatch57 :is(.d57-home,.d57-bar,kbd) { display:none }
+html.touch107 #cab #dispatch57 button.d57-top {
+  font-size:13px; min-height:39px; height:auto; gap:4px; padding:2px;
+  letter-spacing:-.03em; line-height:1.25
+}
+html.touch107 #cab #dispatch57 .d57-count { font-size:13px }
+html.touch107 #cab #dispatch57 .d57-phone { display:block; width:19px; height:19px }
+html.touch107 #cab #dispatch57 .d57-arrow { width:15px }
+html.touch107 #cab #dispatch57:not(.d57-open)[data-mode=offer] .d57-phone { display:none }
+html.touch107 #cab #dispatch57 button:not(.d57-top) {
+  grid-row:auto; min-height:39px; padding:5px 7px; font-size:13px; border-radius:10px
+}
+html.touch107 body #cab #dispatch57.d57-open {
+  padding:1px 7px 7px; grid-template-columns:minmax(0,1fr) minmax(0,1.22fr);
+  grid-template-rows:auto minmax(0,1fr) auto
+}
+html.touch107 #cab #dispatch57.d57-open #d57-route {
+  display:block; align-self:stretch; min-height:0; height:auto; overflow-y:auto;
+  overscroll-behavior:contain; scrollbar-width:thin
+}
+html.touch107 #cab #dispatch57 .d57-progress { height:3px }
+html.touch107 #cab #dispatch57 .d57-points {
+  display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto auto;
+  gap:6px; padding:6px 0
+}
+html.touch107 #cab #dispatch57 .d57-points>div { display:block; padding:0 2px }
+html.touch107 #cab #dispatch57 .d57-points>div::before,
+html.touch107 #cab #dispatch57 .d57-points>div::after { display:none }
+html.touch107 #cab #dispatch57 .d57-points :is(small,b) { font-size:11px; position:static; line-height:1.3 }
+html.touch107 #cab #dispatch57 .d57-points strong {
+  display:block; font-size:14px; margin-top:1px; line-height:1.35;
+  white-space:normal; overflow-wrap:anywhere; max-width:100%; word-break:keep-all
+}
+html.touch107 #cab #dispatch57 .d57-fare { display:flex; padding:5px 1px; font-size:12px }
+html.touch107 #cab #dispatch57 .d57-fare strong { font-size:16px }
+html.touch107 #cab #dispatch57.d57-open #d57-route p {
+  display:block; font-size:11px; line-height:1.4; margin:1px 0 6px;
+  color:#bfd0de; text-align:left
+}
+
+@media (max-height:470px) {
+  html.touch107 #cab { --tool107:44px; --ride107:48px }
+  html.touch107 #cab #dispatch57 button.d57-top { min-height:33px }
+  html.touch107 #cab #dispatch57 button:not(.d57-top) { min-height:36px }
+  html.touch107 #cab #dispatch57 .d57-points { padding:3px 0; gap:3px }
+  html.touch107 #cab #dispatch57 .d57-points>div {
+    display:grid; align-items:center; grid-template-columns:24px minmax(0,1fr) auto; gap:3px; padding:0
+  }
+  html.touch107 #cab #dispatch57 .d57-points small { display:contents }
+  html.touch107 #cab #dispatch57 .d57-points b { grid-area:1 / 3; font-size:11px }
+  html.touch107 #cab #dispatch57 .d57-points strong {
+    grid-area:1 / 2; font-size:12px; white-space:nowrap; text-overflow:ellipsis; margin:0
+  }
+  html.touch107 #cab #dispatch57 .d57-fare { padding:2px 0 }
+  html.touch107 #cab #dispatch57 .d57-fare strong { font-size:14px }
+  html.touch107 #cab #dispatch57.d57-open #d57-route p { margin:2px 0 4px }
+  html.touch107 body #cab #dispatch57.d57-open { padding-bottom:4px }
+}
+@media (min-width:560px) {
+  /* Some notched phones have less than 500 px of usable width in landscape. */
+  html.touch107 #cab #drive107 { --drive107-width:min(178px,calc((var(--w107) - 190px) / 2)) }
+}
+@media (min-width:560px) and (max-width:738px) {
+  html.touch107 #cab .bank { padding-inline:6px; gap:5px }
+  html.touch107 #cab .bank #n37 { display:none }
+  html.touch107 #cab .bank #meter37 { font-size:12px }
+}
+@media (min-width:560px) and (max-height:340px) {
+  html.touch107 #cab #dispatch57.d57-open #d57-route p { display:none }
+  html.touch107 #cab .mapbox>span { background:none; padding:2px 5px }
+  html.touch107 #cab #road { font-size:10px; text-shadow:0 1px 3px #000; max-width:50% }
+}
+@media (max-width:559px) {
+  html.touch107 #cab {
+    --call107:clamp(150px,calc(var(--w107) * .475),220px);
+    --nav107:calc(var(--w107) - var(--call107) - 5px);
+    --ride107:56px;
+    --map107:clamp(55px,min(18vh,calc(var(--nav107) * .7),calc(var(--clear107) - 150px)),160px)
+  }
+  html.touch107 #cab .ride { gap:0 5px; padding:5px 6px }
+  html.touch107 #cab .controls { grid-template-columns:1fr 1fr 40px }
+  html.touch107 #cab .controls button { font-size:12px }
+  html.touch107 #cab .bank {
+    inset:calc(var(--ride107) + var(--map107) + 5px) auto auto 0;
+    margin:0; padding:5px 7px; width:var(--nav107); max-width:none;
+    gap:5px; justify-content:space-between
+  }
+  html.touch107 #cab .bank #meter37 { font-size:12px }
+  html.touch107 #cab .bank #time37 { font-size:13px }
+  html.touch107 #cab .bank #n37 { display:none }
+  html.touch107 #cab .speedbox {
+    top:auto; bottom:calc(var(--feet107) - var(--b107) + 5px); display:grid;
+    width:max-content; max-width:100%; grid-template-columns:auto minmax(0,1fr); align-items:center;
+    gap:2px 11px; padding:7px 10px; border-radius:13px
+  }
+  html.touch107 #cab .speedrow { grid-row:1 / 3 }
+  html.touch107 #cab #fuel { margin:0; font-size:12px }
+  html.touch107 #cab #prompt37 {
+    inset:auto 0 calc(var(--feet107) - var(--b107) + 53px);
+    max-width:100%; font-size:12px; padding:9px 10px
+  }
+  html.touch107 body #cab #dispatch57 {
+    max-height:max(90px,calc(var(--clear107) - var(--tool107) - 113px))
+  }
+  html.touch107 #cab #dispatch57:not(.d57-open)[data-mode=offer] :is(.d57-top,.d57-take) {
+    padding-inline:3px; gap:1px; font-size:12px
+  }
+}
+@media (max-width:833px) {
+  html.touch107 #cab .ride { grid-template-columns:minmax(0,1fr); padding:4px 7px }
+  html.touch107 #cab #turn { position:absolute; left:7px; top:5px; width:21px }
+  html.touch107 #cab .routeText { margin-left:25px }
+  html.touch107 #cab .guide { grid-column:1; padding-top:3px }
+}
+@media (max-width:359px) {
+  html.touch107 #cab { --call107:153px }
+  html.touch107 #cab .controls.opened77 { grid-template-columns:1.1fr 1fr 39px }
+  html.touch107 #cab #dispatch57 .d57-top { font-size:12px }
+}
+
+@media (max-width:559px) and (max-height:539px) {
+  html.touch107 #cab { --map107:44px; --ride107:43px }
+  html.touch107 #cab .bank { top:119px; padding:2px 5px }
+  html.touch107 #cab #prompt37 { padding-block:5px }
+  html.touch107 #cab .mapbox>span { padding-top:3px }
+  html.touch107 #cab #road { max-width:45% }
+  html.touch107 #cab .controls { --tool107:42px }
+  html.touch107 body #cab #dispatch57 {
+    inset:46px 0 auto auto;
+    max-height:max(88px,calc(var(--clear107) - 144px))
+  }
+}
+
+/* All existing modal dialogs retain their native focus and inert background. */
+html.touch107 dialog:is(.pane,#rights77,#fleetDesk37,#showroom56) {
+  inset:var(--t107) var(--r107) var(--b107) var(--l107);
+  margin:auto; max-width:var(--w107); max-height:var(--h107);
+  overflow:auto; overscroll-behavior:contain; scrollbar-width:thin;
+  scroll-padding-block:56px 10px; border-radius:16px
+}
+html.touch107 dialog::backdrop { backdrop-filter:none !important; background:#020d19ba !important }
+html.touch107 dialog :is(button,select,input) { min-height:42px }
+html.touch107 dialog :is(select,input) { font-size:16px !important }
+html.touch107 dialog :is(summary,.close37) {
+  min-height:42px; min-width:42px; align-content:center; padding-block:9px
+}
+html.touch107 dialog.pane { width:min(510px,var(--w107)) !important; padding:0 13px 14px }
+html.touch107 #receipt37 { padding-top:14px }
+html.touch107 #receipt37 #won37 { font-size:28px }
+html.touch107 .pane .panelhead,
+html.touch107 #title77 #back77 {
+  position:sticky; top:0; z-index:2; padding-block:6px;
+  background:#0f1f30; box-shadow:0 1px #34485c
+}
+html.touch107 .pane .panelhead h2 { font-size:20px; margin:0 }
+html.touch107 #title77 #back77 { width:100%; justify-content:flex-start; margin-bottom:12px }
+html.touch107 #rights77 { padding:0 15px 18px; overflow-wrap:anywhere; background:#0f1f30 }
+html.touch107 #rightsTitle77 { font-size:25px }
+html.touch107 .pane .flex37 { gap:5px }
+html.touch107 .pane .flex37 button { white-space:nowrap; padding-inline:5px; font-size:13px }
+html.touch107 #info37 .tabs55 { margin-bottom:8px; position:sticky; top:54px; z-index:1; background:#0f1f30 }
+html.touch107 #info37 .tabs55 button { font-size:17px; padding-block:5px }
+html.touch107 #info37 :is(.keys37,.fine37) { font-size:13px }
+html.touch107 #info37 p { margin-block:10px }
+html.touch107 #planner37 { width:min(912px,var(--w107)) !important }
+html.touch107 #planner37 .panelhead small { display:none }
+html.touch107 #planner37 .plannerBody { gap:12px; margin-top:10px }
+html.touch107 #planner37 .plot { min-width:0 }
+html.touch107 #planner37 #big37 { width:100%; max-height:min(32vh,300px); object-fit:contain }
+html.touch107 #planner37 .legend37 { padding:5px; font-size:12px }
+html.touch107 #planner37 .form37 {
+  display:grid; grid-template-columns:max-content minmax(0,1fr);
+  gap:7px 10px; align-items:center
+}
+html.touch107 #planner37 .form37>* { min-width:0 }
+html.touch107 #planner37 .form37>:not(select,label) { grid-column:1 / -1 }
+html.touch107 #planner37 .form37 select { padding:6px 7px }
+html.touch107 #planner37 #plan37 { padding:3px 0; min-height:0; font-size:13px; line-height:1.5 }
+html.touch107 #planner37 #more37 button { padding-inline:6px; font-size:13px }
+@media (min-width:560px) {
+  html.touch107 #planner37 .plannerBody { grid-template-columns:minmax(0,1.35fr) minmax(246px,1fr); align-items:start }
+  html.touch107 #planner37 .plot { position:sticky; top:64px }
+  html.touch107 #planner37 #big37 { max-height:max(110px,calc(var(--h107) - 110px)) }
+}
+@media (max-width:559px) {
+  html.touch107 #planner37 .plannerBody { grid-template-columns:minmax(0,1fr) }
+}
+
+/* In the fleet dialog the header stays reachable while the directory, garage or
+   meter scroll. Use equal touch regions and keep amount fields at 16 px on iOS. */
+html.touch107 #fleetDesk37 { width:min(825px,var(--w107)); font-size:14px; overflow-wrap:anywhere }
+html.touch107 #fleetDesk37 .bar { padding:6px 9px; gap:5px }
+html.touch107 #fleetDesk37 .bar button { padding-inline:9px; white-space:nowrap }
+html.touch107 #fleetDesk37 .bar b { font-size:14px }
+html.touch107 #fleetDesk37 .content {
+  padding:11px; grid-template-columns:minmax(0,1fr); gap:12px
+}
+html.touch107 #fleetDesk37 .content>* { min-width:0 }
+html.touch107 #fleetDesk37 .panel, html.touch107 #fleetDesk37 article { padding:11px; gap:8px; grid-template-columns:minmax(0,1fr) }
+html.touch107 #fleetDesk37 .panel>* { min-width:0 }
+html.touch107 #fleetDesk37 h2 { font-size:18px; line-height:1.35 }
+html.touch107 #fleetDesk37 .stat { gap:7px }
+html.touch107 #fleetDesk37 :is(button,input) { min-height:42px; padding:7px 10px; font-size:13px }
+html.touch107 #fleetDesk37 .card { gap:6px }
+html.touch107 #fleetDesk37 #address93 { max-width:100% }
+html.touch107 #fleetDesk37 #locations93 {
+  grid-template-columns:repeat(auto-fit,minmax(min(207px,100%),1fr)) !important;
+  grid-auto-rows:max-content; max-height:clamp(135px,37vh,330px) !important; scroll-padding-block:4px
+}
+@media (max-width:480px) {
+  html.touch107 #fleetDesk37 .bar { display:grid; grid-template-columns:1fr 1fr 1.6fr 1fr; gap:4px }
+  html.touch107 #fleetDesk37 .bar button { padding:5px 4px }
+  html.touch107 #fleetDesk37 .wallet {
+    grid-area:2 / 1 / 3 / -1; white-space:nowrap; line-height:1.25; font-size:13px
+  }
+  html.touch107 #fleetDesk37 .wallet::before { content:"보유 금액  "; color:#bdcedf; font-weight:500 }
+  html.touch107 #fleetDesk37 .struct56 b { width:100% }
+  html.touch107 #fleetDesk37 .struct56 .show56 { flex:1 }
+  html.touch107 #fleetDesk37 .struct56 button { padding-inline:6px }
+  html.touch107 #fleetDesk37 .flex { gap:6px }
+  html.touch107 #fleetDesk37 .flex button { flex:auto }
+  html.touch107 #fleetDesk37 #litres37 { width:7em }
+  html.touch107 #fleetDesk37 .stat { font-size:13px }
+  html.touch107 #fleetDesk37 .stat small { font-size:12px }
+}
+
+/* Preserve the car preview and choice button while scrolling the model list.
+   A compact side-by-side layout avoids scrolling off the preview in landscape. */
+html.touch107 #showroom56 {
+  --space:clamp(8px,1.5vmin,15px);
+  width:min(1120px,var(--w107));
+  font-size:13px
+}
+html.touch107 #showroom56 header { gap:7px; padding:5px var(--space); flex-wrap:nowrap }
+html.touch107 #showroom56 .s56-logo { gap:7px }
+html.touch107 #showroom56 .s56-logo svg { width:30px; height:30px; border-radius:9px }
+html.touch107 #showroom56 h2 { font-size:17px }
+html.touch107 #showroom56 nav { order:0; width:auto; margin:0; padding:2px }
+html.touch107 #showroom56 nav b { margin-left:3px }
+html.touch107 #showroom56 [data-mode] { min-height:36px; white-space:nowrap; padding-inline:8px }
+html.touch107 #showroom56 .s56-balance { font-size:13px; flex:none }
+html.touch107 #showroom56 [data-close] { min-height:40px; width:40px; padding:0; flex:none }
+html.touch107 #showroom56 section, html.touch107 #showroom56 aside { gap:7px }
+html.touch107 #showroom56 .s56-top { padding:7px 8px 0; gap:4px; align-items:center }
+html.touch107 #showroom56 .s56-top small { letter-spacing:-.03em; font-size:11px }
+html.touch107 #showroom56 h3 { font-size:clamp(14px,2.4vw,21px); margin-top:0 }
+html.touch107 #showroom56 .s56-turn { max-width:none; gap:0 }
+html.touch107 #showroom56 .s56-turn button { font-size:12px; padding:0 5px; min-width:39px; min-height:38px }
+html.touch107 #showroom56 .s56-bottom { padding:0 8px 7px }
+html.touch107 #showroom56 .s56-paint { gap:5px; flex-wrap:wrap }
+html.touch107 #showroom56 .s56-paint button { padding:4px 8px; min-height:36px; gap:4px; font-size:12px }
+html.touch107 #showroom56 .s56-studio { min-height:72px }
+html.touch107 #showroom56 dl { grid-auto-columns:1fr; align-items:end }
+html.touch107 #showroom56 dl div { min-width:0; gap:0 }
+html.touch107 #showroom56 dt { color:#bdd1e1; font-size:11px }
+html.touch107 #showroom56 dd { font-size:13px }
+html.touch107 #showroom56 .s56-info { font-size:11px; color:#b6ccdf }
+html.touch107 #showroom56 .s56-filter { gap:4px }
+html.touch107 #showroom56 .s56-filter button { min-height:37px; padding:6px 3px; white-space:nowrap }
+html.touch107 #showroom56 .s56-cars { gap:6px }
+html.touch107 #showroom56 [data-car] { padding:8px; gap:6px 9px }
+html.touch107 #showroom56 [data-car] strong { font-size:14px }
+html.touch107 #showroom56 .s56-action { padding-top:7px }
+html.touch107 #showroom56 .s56-action p { font-size:12px; color:#d4e3ee }
+html.touch107 #showroom56 [data-choose] { margin-top:5px; min-height:43px; font-size:15px; padding:7px 4px }
+
+@media (min-width:560px) {
+  html.touch107 #showroom56 .s56-main {
+    display:grid; grid-template-columns:minmax(0,1fr) clamp(228px,39vw,360px);
+    min-height:245px; height:min(620px,calc(var(--h107) - 55px))
+  }
+  html.touch107 #showroom56 section { grid-template-rows:minmax(0,1fr) auto auto }
+  html.touch107 #showroom56 aside { display:flex; border-left:1px solid #33485d }
+  html.touch107 #showroom56 .s56-cars, html.touch107 #showroom56.s56-first .s56-cars {
+    display:flex; height:auto; min-height:0; flex:1; padding:0 var(--space); margin:0
+  }
+  html.touch107 #showroom56.s56-first [data-car] {
+    display:grid; grid-template-columns:auto minmax(0,1fr) auto;
+    padding:9px 10px; text-align:left; gap:5px 9px
+  }
+  html.touch107 #showroom56.s56-first [data-car] :is(i,b) { display:block }
+  html.touch107 #showroom56 .s56-compare { padding-top:5px; font-size:11px }
+}
+@media (max-height:550px) and (min-width:560px) {
+  html.touch107 #showroom56 .s56-nav, html.touch107 #showroom56 .s56-info { display:none }
+  html.touch107 #showroom56 .s56-main { min-height:228px }
+  html.touch107 #showroom56 .s56-top { padding-top:5px }
+  html.touch107 #showroom56 .s56-bottom { padding-bottom:5px }
+  html.touch107 #showroom56 section { grid-template-rows:minmax(0,1fr) auto }
+  html.touch107 #showroom56.s56-first [data-car] { padding-block:8px }
+  html.touch107 #showroom56.s56-first [data-car] small { margin-top:1px }
+}
+@media (min-width:560px) and (max-height:350px) {
+  html.touch107 #showroom56 .s56-main { min-height:187px; grid-template-rows:minmax(0,1fr) }
+  html.touch107 #showroom56 section { min-height:0; gap:4px; padding:5px }
+  html.touch107 #showroom56 .s56-studio { min-height:52px }
+  html.touch107 #showroom56 .s56-top { padding:4px 4px 0 }
+  html.touch107 #showroom56 .s56-bottom { padding:0 4px 4px }
+  html.touch107 #showroom56 .s56-paint button { font-size:11px; padding-inline:4px }
+  html.touch107 #showroom56 .s56-top small { display:none }
+  html.touch107 #showroom56 .s56-turn button { min-width:34px; min-height:35px; padding-inline:3px }
+  html.touch107 #showroom56 .s56-action { padding-top:3px }
+  html.touch107 #showroom56 .s56-action p { font-size:11px }
+  html.touch107 #showroom56 dl { grid-auto-columns:auto }
+  html.touch107 #showroom56 dd { font-size:11px }
+  html.touch107 #showroom56 dt { font-size:10px; white-space:nowrap }
+  html.touch107 #showroom56 h3 { font-size:13px }
+  html.touch107 #showroom56.s56-first [data-car] { padding:5px 7px }
+  html.touch107 #showroom56.s56-first .s56-compare { padding-top:3px }
+}
+@media (max-width:559px) {
+  html.touch107 #showroom56 .s56-main { display:flex; flex-direction:column; min-height:0; height:auto }
+  html.touch107 #showroom56 .s56-nav { display:none }
+  html.touch107 #showroom56 section {
+    grid-template-rows:clamp(185px,calc(var(--h107) * .365),330px) auto auto
+  }
+  html.touch107 #showroom56 aside {
+    display:grid; grid-template-columns:minmax(0,1fr);
+    border-top:1px solid #33485d; border-left:0
+  }
+  html.touch107 #showroom56:not(.s56-first) .s56-logo { display:none }
+  html.touch107 #showroom56:not(.s56-first) .s56-cars { height:clamp(95px,calc(var(--h107) * .635 - 295px),267px) }
+  html.touch107 #showroom56.s56-first .s56-cars {
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); margin:0; padding:0 var(--space); height:auto
+  }
+  html.touch107 #showroom56.s56-first [data-car] {
+    display:flex; flex-direction:column; text-align:center; padding:10px 5px; gap:7px
+  }
+  html.touch107 #showroom56.s56-first [data-car] :is(i,b) { display:none }
+  html.touch107 #showroom56.s56-first .s56-compare { font-size:11px; padding-top:6px }
+  html.touch107 #showroom56:not(.s56-first) .s56-balance { flex:1; text-align:right; font-size:12px }
+  html.touch107 #showroom56 [data-mode] { padding-inline:6px }
+  html.touch107 #showroom56 [data-car] strong { font-size:14px }
+}
+@media (max-width:389px) {
+  html.touch107 #showroom56 header { gap:5px }
+  html.touch107 #showroom56 .s56-info { display:none }
+  html.touch107 #showroom56 section { grid-template-rows:clamp(181px,calc(var(--h107) * .36),260px) auto }
+  html.touch107 #showroom56 [data-mode] { padding-inline:5px; font-size:12px }
+  html.touch107 #showroom56 .s56-paint button { padding:3px 5px }
+  html.touch107 #showroom56 .s56-turn button { min-width:36px; font-size:11px }
+  html.touch107 #showroom56 dd { font-size:12px }
+}
+@media (max-width:559px) and (max-height:620px) {
+  html.touch107 #showroom56 .s56-info { display:none }
+  html.touch107 #showroom56 section {
+    grid-template-rows:clamp(171px,calc(var(--h107) * .35),210px) auto
+  }
+  html.touch107 #showroom56.s56-first [data-car] { padding:7px 4px; gap:4px }
+  html.touch107 #showroom56.s56-first [data-car] small { display:none }
+  html.touch107 #showroom56:not(.s56-first) .s56-cars {
+    height:clamp(62px,calc(var(--h107) * .65 - 282px),115px)
+  }
+  html.touch107 #showroom56 .s56-action { padding-top:4px }
+  html.touch107 #showroom56 .s56-action p { font-size:11px }
+  html.touch107 #showroom56 aside, html.touch107 #showroom56 section { padding-block:5px; gap:5px }
+}
+
+/* Keep the licence, ODbL credit and details available from the first frame.
+   There is no overlay below the minimap. */
+html #title77 #source77 {
+ flex-direction:column; width:100%; gap:9px; padding:6px 0; border:0;
+ text-shadow:0 1px 5px #020811,0 0 10px #060d19;
+}
+#source77 span { text-decoration:underline; text-underline-offset:4px; text-decoration-color:#e6edf9b8 }
+#source77 small { color:#e4edf8; font:500 clamp(12px, calc(15 * var(--u)), 17px)/1.35 Arial,sans-serif; letter-spacing:0 }
+html.touch107 #title77 #source77 { padding-inline:0; min-width:0 }
+@media (max-height: 370px) {
+ html.touch107 #title77 #source77 { margin-top:5px; padding-block:3px; gap:7px }
+}
+
+html.touch107 #cab .controls:not(.opened77) {
+  width:min(var(--call107),136px);
+  grid-template-columns:minmax(0,1fr) 44px;
+}
+html.touch107 #cab .controls:not(.opened77) #options77 { grid-area:1 / 2 }
+#fullCredits107 { padding:1em 0; line-height:1.6; overflow-wrap:anywhere }
+#fullCredits107 summary { padding:.5em 0; cursor:pointer; color:#ffda71 }

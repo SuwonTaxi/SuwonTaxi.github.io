@@ -24,9 +24,7 @@ function mask(list,on){
 function construct(data,id){return surface38.build(data,id)}
 async function arrive(key,data){
  try{
- const binary=atob(data),b=new Uint8Array(binary.length)
- for(let i=0;i<b.length;i++)b[i]=binary.charCodeAt(i)
- const decoded=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).json()
+ const decoded=data
  const items=pack37[key].map(([id,ids,x,z,r])=>({id,ids,x,z,r,g:construct(decoded,id)}))
  ready.set(key,items);surface38.life.packs++
  }catch(e){errors.push(key+' '+e.message)}
@@ -46,7 +44,7 @@ function sync(px,pz){
  const items=ready.get(key)
  if(items){
   for(const {id,ids,x,z,r,g}of items){
-   const on=!window.exterior47?.replaces(id,ids)&&Math.hypot(x-px,z-pz)<r+(key[0]==="v"?158:350)
+   const on=!(id===316509661&&window.startCab37)&&!window.exterior47?.replaces(id,ids)&&Math.hypot(x-px,z-pz)<r+(key[0]==="v"?158:350)
    if(on)window.exterior47?.augment?.(T,id,g)
    if(on===!!g.parent)continue
    if(on){scene.add(g);status.active.add(id)}else{scene.remove(g);status.active.delete(id)}
@@ -87,9 +85,9 @@ function sync(px,pz){
  dirty.clear()
  if(!legacyStarted&&((px<300&&px>-1100&&pz<0&&pz>-1430)||(px>1620&&px<2800&&pz>2790&&pz<4000))){
   legacyStarted=true
-  Promise.all([attach37('../joint-play/shared/blocks19/load.js'),attach37('../city/decode-facade.js')]).then(()=>attach37('city37-front.js')).catch(e=>errors.push(e.message))
+  window.front56()
  }
- if(!deltaStarted){deltaStarted=true;attach37('city37-delta.js').catch(e=>errors.push(e.message))}
+ if(!deltaStarted){deltaStarted=true;window.delta56()}
 }
 let legacyStarted=false,deltaStarted=false
 // Paldalmun annex rings follow the existing OSM footprints; crenels and stone details are original game art.

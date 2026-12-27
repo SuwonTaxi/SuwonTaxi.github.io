@@ -64,11 +64,10 @@ window.exterior47 = (() => {
  async function accept(id,encoded){
   if(!pending.has(id))return
   try{
-   const stream=new Blob([unpack(encoded,Uint8Array)]).stream().pipeThrough(new DecompressionStream('gzip'))
-   const json=await new Response(stream).json()
-   const p=unpack(json.p,Float32Array),n=unpack(json.n,Int8Array),c=unpack(json.c,Uint8Array),i=unpack(json.i,Uint32Array)
+   const json=encoded,{p,n,c,i}=json
    if(!p.length||p.length%3||n.length!==p.length||c.length!==p.length||!i.length||i.length%3||!json.m.length)throw Error()
-   data.set(id,{p,n,c,i,m:json.m});if(pending.get(id))dirty.add(pending.get(id));pending.delete(id)
+   window.skin56.place(id,p,n)
+   data.set(id,{p,n,c,i:window.skin56.cutIndex(id,p,i),m:json.m});if(pending.get(id))dirty.add(pending.get(id));pending.delete(id)
   }catch{fail(id)}
  }
  function use(id,t){
@@ -131,7 +130,9 @@ function update49(scene){
    g.setAttribute('color',new T.BufferAttribute(c,3,true))
    g.setIndex(new T.BufferAttribute(i,1))
    if(!shared.has(1))shared.set(1,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}))
-   const mats=styles48[id]?.length?finish48(T,g,c,styles48[id]):tile.userData.solo48?shared.get(1).clone():shared.get(1)
+   const mats=styles48[id]?.length?finish48(T,g,c,styles48[id]):(tile.userData.solo48||skin56.panels.has(id))?shared.get(1).clone():shared.get(1)
+   skin56.material(id,mats)
+   if(skin56.panels.has(id)&&!styles48[id]?.length&&!tile.userData.solo48)g.addEventListener("dispose",()=>mats.dispose())
    if(styles48[id]?.length&&!tile.userData.solo48)g.addEventListener("dispose",()=>mats.dispose());const obj=new T.Mesh(g,mats);obj.position.set(x,0,z);obj.scale.set(scale,1,scale)
    obj.name='shell47-'+id;
    if(id===-52023) {
@@ -159,7 +160,7 @@ function update49(scene){
    for(const child of before)child.visible=false
    group.userData.shell48=id
  }
- return {bounds49,active49,use,accept,refresh,attach,pending,failed,replaces,augment}
+ return {bounds49,active49,use,accept,refresh,attach,pending,failed,replaces,augment,active56:id=>data.has(id)&&window.skin56.fit[id]}
 
 })()
 

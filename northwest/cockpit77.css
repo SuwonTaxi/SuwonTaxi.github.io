@@ -1,0 +1,51 @@
+#dash77,#options77{display:none}
+.drive77 .controls{background:#091625df;padding:4px;border-radius:18px;z-index:4}
+.drive77 #options77{display:block;font:19px/1.1 "Segoe UI",sans-serif;padding:6px 9px}
+.drive77 #pause19{color:#dff3ff;min-width:52px}
+.drive77 .controls:not(.opened77) button:not(#pause19):not(#options77){display:none}
+.drive77 .bank{left:auto;right:calc(var(--m) + 126px);transform:none;border:none;box-shadow:none;background:none;text-shadow:0 2px 4px #112,0 0 14px #000}
+.drive77 .bank #time37{font:bold clamp(14px,1.2vw,20px) Arial;color:white;border:0;padding:0}
+.drive77 .controls.opened77{min-height:50px;box-shadow:0 6px 18px #0016;background:#0c1c2b}
+.drive77:has(.opened77) .bank,.drive77 #n37,.drive77:not(.metering77) #meter37{display:none}
+.drive77 .ride{width:clamp(224px,19vw,312px);left:var(--m);top:auto;bottom:calc(var(--m) + 19px + clamp(124px,10.7vw,176px));display:grid;grid-template-columns:clamp(35px,3vw,46px) auto;border-bottom:0;gap:0 11px;border-radius:16px 16px 0 0;padding:12px;box-shadow:none}
+.drive77 .ride #turn{grid-row:1/3;height:clamp(35px,3vw,46px);width:clamp(35px,3vw,46px)}
+.drive77 .ride #turn svg{width:78%}
+.drive77 .ride .brand{display:none}
+.drive77 .ride #task{font-size:clamp(13px,1.01vw,18px);margin:0;letter-spacing:-.04em}
+.drive77 .ride .guide{border:0;grid-column:2;justify-content:start;padding:1px 0 0;min-width:0}
+.drive77 .guide b,.drive77 .guide span{font-size:clamp(11px,.84vw,14px);white-space:nowrap}
+.drive77 .mapbox{width:clamp(224px,19vw,312px);height:clamp(124px,10.7vw,176px);border-radius:0 0 16px 16px;box-shadow:none}
+.drive77 .mapbox #map{width:100%;height:100%;object-fit:cover;object-position:50% 68%}
+.drive77 .mapbox>span{position:absolute;bottom:0;width:100%;background:linear-gradient(transparent,#051524e8);padding-top:22px}
+.drive77 .speedbox{bottom:var(--m);top:auto;border:0;background:linear-gradient(90deg,#001526d9,#06192aeb);width:clamp(190px,15vw,245px);padding:9px 12px}
+.drive77 #cycle{display:none}
+.drive77 #fuel{margin-top:4px}
+.drive77 .speedrow{justify-content:flex-end}
+.drive77 .speedrow #gear{margin-right:auto}
+.drive77 #prompt37{bottom:auto;top:var(--m);font-size:clamp(12px,.94vw,16px);width:max-content;max-width:47vw}
+.cockpit77 .bank,.cockpit77 #cab .mapbox,.cockpit77 #cab .ride,.cockpit77 #cab .speedbox{display:none}
+.cockpit77 #dash77{display:block;position:absolute;inset:0;pointer-events:none;font-variant-numeric:tabular-nums}
+
+#screen77{position:absolute;bottom:1.9vh;left:46vw;width:32.9vw;height:min(24vh,15.8vw);display:grid;grid-template-columns:38% 62%;grid-template-rows:100%;padding:0;border:clamp(5px,.53vw,11px) solid #090b0e;box-shadow:0 0 0 1px #4f555e,0 0 0 3px #181d24,0 8px 12px #000a;overflow:hidden;border-radius:1.06vw;color:#effbff;background:#0b1826;text-align:left;font-size:min(1vw,1.88vh);letter-spacing:-.05em;transform:perspective(1100px) rotateY(-3deg) rotateX(-2deg)}
+#screen77:hover{box-shadow:0 0 0 1px #57bdf9,0 0 0 3px #141b22}
+.read77{display:flex;flex-direction:column;min-width:0;background:linear-gradient(152deg,#122e48,#08121e 83%);padding:.86em .83em .65em;line-height:1.35}
+.next77{display:flex;align-items:center;gap:.43em;color:#63e0ff;margin-bottom:.48em}
+.next77 b{font:bold 1.82em/1.15 "Segoe UI",sans-serif;letter-spacing:-.04em}
+.next77 svg{width:2em;height:2em}
+#street77,#guide77{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#street77{font-size:1.1em;font-weight:720}
+#guide77{font-size:.88em;color:#a6c7e0;margin-top:.38em}
+.fare77{margin-top:auto;border-top:1px solid #b9dffe40;padding-top:.65em;display:flex;align-items:center;justify-content:space-between}
+.fare77 i{color:#ffb8a7;font-style:normal;font-size:.84em;font-weight:750;letter-spacing:.03em}
+.fare77 i.in77{color:#68ffe4}.fare77 b{color:#ffd27a;font-size:1.23em}
+.maps77{position:relative;min-width:0;overflow:hidden}
+#chart77{display:block;width:100%;height:100%;object-fit:cover}
+.maps77>span,.maps77>small{position:absolute;font-size:.93em;background:#061220dc;border-radius:.46em;padding:.19em .58em;box-shadow:0 2px 5px #0002}
+.where77{bottom:5%;left:50%;transform:translateX(-50%);white-space:nowrap;max-width:76%;overflow:hidden;text-overflow:ellipsis}
+.clock77{right:4%;top:6%;letter-spacing:.01em}
+.maps77>small{left:4%;top:6%;font-size:.82em;border:1px solid #aac3da55}
+#tank77{position:absolute;bottom:4.3vh;left:2vw;display:flex;align-items:baseline;padding:.44em .78em;gap:.38em;background:#081421eb;border:1px solid #89b6db42;border-radius:1em;font-size:clamp(11px,1.06vw,19px);line-height:1;box-shadow:0 2px 9px #020b1355}
+#tank77 strong{font-size:.94em;color:#72f6e4}#tank77 b{font-size:1.58em}#tank77 span{font-size:.74em}#tank77 em{border-left:1px solid #5e7588;height:.86em;margin:0 .35em}#tank77 i{font-size:.87em;font-style:normal;color:#d5e4ef}#tank77.warn77 i{color:#ffd068}
+#screen77{height:min(26.5vh,16.6vw);bottom:2.2vh}
+@media(min-aspect-ratio:21/10){#screen77{width:28vw;left:50vw}#tank77{left:8vw}}
+

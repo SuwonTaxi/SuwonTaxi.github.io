@@ -1,0 +1,99 @@
+/* No matching selectors in the normal game. The load56 pane remains responsible
+   for visibility, errors and the transition into the vehicle selector. */
+#depart56.titleMode77 > .welcome56 { display:none }
+#title77 {
+  --u:min(.0625vw,.111111vh);
+  --gold77:#ffcc50;
+  position:absolute; inset:0; overflow:auto;
+  background:linear-gradient(90deg,#050d1961,#050d1926 31%,transparent 58%),
+             #091321 url("./suwon-dusk.png") center / cover no-repeat;
+  color:white; font-family:"Malgun Gothic",sans-serif; letter-spacing:-.04em;
+}
+#title77 button,#title77 a { color:inherit; font:inherit; letter-spacing:inherit }
+#title77 button {
+  padding:0; border:0; border-radius:0; background:none;
+  display:flex; align-items:center; justify-content:center; cursor:pointer;
+}
+#title77 a { text-underline-offset:4px }
+#title77 :is(button,a):focus-visible { outline:3px solid white; outline-offset:5px }
+#title77 button:hover:not(:disabled),#title77 a:hover { filter:brightness(1.15) }
+#title77 .launch77 {
+  position:absolute; left:7.625%; top:calc(50% - 180 * var(--u));
+  width:calc(462 * var(--u));
+}
+#title77 .tag77 {
+  display:flex; align-items:center; gap:calc(15 * var(--u)); padding-left:calc(10 * var(--u));
+  color:var(--gold77); font:700 calc(21 * var(--u))/1.15 Arial,sans-serif;
+  letter-spacing:.26em; text-shadow:0 2px 8px #10152355;
+}
+#title77 .tag77 svg { width:calc(49 * var(--u)); height:calc(19 * var(--u)) }
+#wordmark77 {
+  display:flex; white-space:nowrap;
+  margin:calc(12 * var(--u)) 0 0 calc(-2 * var(--u)); font-size:calc(126 * var(--u));
+  font-weight:900; line-height:1.18; letter-spacing:-.106em; color:#fffcf1;
+  transform:skewX(-9deg); -webkit-text-stroke:calc(5 * var(--u)) currentColor;
+  filter:drop-shadow(0 calc(7 * var(--u)) calc(2 * var(--u)) #0003);
+}
+#wordmark77 span + span { color:var(--gold77); padding-left:calc(6 * var(--u)) }
+#title77 .action77 { width:calc(441 * var(--u)); margin:calc(62 * var(--u)) 0 0 calc(5 * var(--u)) }
+#title77 #play77 {
+  position:relative; overflow:hidden; width:100%; height:max(45px,calc(80 * var(--u)));
+  color:#101825; background:linear-gradient(140deg,#ffda71,#ffc644);
+  border-radius:max(8px,calc(13 * var(--u))); box-shadow:0 6px 30px #ffb82b21,inset 0 1px #ffffff73;
+  font-size:max(17px,calc(28 * var(--u))); font-weight:800; letter-spacing:-.045em;
+}
+#title77 #play77:disabled { cursor:wait; background:#1e2b3bf2; box-shadow:inset 0 0 0 1px #adbbcb70; color:#f5f6f8 }
+#play77 .ready77 { display:flex; align-items:center; gap:calc(15 * var(--u)); margin-right:calc(12 * var(--u)) }
+#play77 .ready77 svg { width:.93em; height:1em }
+#play77 .loading77 {
+  display:flex; width:100%; padding:0 7%; justify-content:space-between; align-items:center;
+  font-size:max(14px,calc(23 * var(--u)));
+}
+#pct77 { color:var(--gold77); font:bold 1.087em Arial,sans-serif; letter-spacing:0 }
+#fill77 {
+  position:absolute; left:0; bottom:0; width:100%; height:max(3px,calc(5 * var(--u)));
+  background:var(--gold77); transform-origin:left; transform:scaleX(0);
+}
+#play77:disabled .ready77,#play77:enabled .loading77,#play77:enabled #fill77 { display:none }
+#title77 #source77 {
+  margin:max(10px,calc(22 * var(--u))) auto 0; padding:5px 0 4px; color:#e3e6ea;
+  font-size:max(13px,calc(18 * var(--u))); border-bottom:1px solid #d7e0ecb0;
+  line-height:1.2; text-shadow:0 1px 4px #000b;
+}
+#rights77 {
+  --unit:clamp(.8px,var(--u),1.25px);
+  width:min(94vw,calc(830 * var(--unit))); max-width:none; max-height:92dvh;
+  padding:calc(36 * var(--unit)) min(5vw,calc(52 * var(--unit))) calc(40 * var(--unit));
+  margin:auto; color:white; border:1px solid #ffffff24; border-radius:calc(23 * var(--unit));
+  background:linear-gradient(140deg,#142437f7,#0a1524fc); box-shadow:0 36px 90px #0006;
+  font:calc(17 * var(--unit))/1.68 "Malgun Gothic",sans-serif; letter-spacing:-.04em;
+  overflow:auto; overscroll-behavior:contain; text-align:left; word-break:keep-all;
+}
+#rights77::backdrop { background:#040a14a3; backdrop-filter:blur(10px) }
+#title77 #back77 { color:#ccd6e4; gap:.7em; margin-bottom:1.4em }
+#back77 span { font:1.4em/1 Arial,sans-serif }
+#rightsTitle77 { font-size:2.47em; font-weight:800; line-height:1.28; letter-spacing:-.06em; margin:0 0 .38em }
+#rights77 p { margin:0 0 1.76em; color:#b7c8d8; line-height:1.45 }
+#rights77 dl { display:grid; grid-template-columns:22% 1fr; margin:0 }
+#rights77 :is(dt,dd,footer) { border-top:1px solid #ffffff24; margin:0; padding:1em 0; color:#e2e7ef }
+#rights77 dt { color:#ffcf5f; font-weight:bold }
+#rights77 footer {
+  display:flex; justify-content:space-between; gap:1em; flex-wrap:wrap;
+  padding:1.55em 0 0; font-size:.95em; color:#c5d5df;
+}
+@media(max-aspect-ratio: 6/5) {
+  #title77 {
+    --u:min(.15vw,.085vh); background-position:75% center;
+    background-image:linear-gradient(0deg,#050d19e8 0%,#050d1990 31%,transparent 67%),url("./suwon-dusk.png");
+  }
+  #title77 .launch77 { left:50%; transform:translateX(-50%); top:auto; bottom:8% }
+}
+@media(max-width:570px) {
+  #rights77 dl { display:block }
+  #rights77 dt { padding-bottom:.2em }
+  #rights77 dd { padding-top:0; border:0 }
+}
+@media(max-height:500px) and (min-aspect-ratio: 6/5) {
+  #title77 { --u:min(.08vw,.145vh) }
+}
+

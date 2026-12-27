@@ -426,8 +426,7 @@ function load(key){
  const [list,images]=packs[key]
  const parts=new Set(['g'+key,...images.map(id=>paths[id]).filter(Boolean)])
  const done=Promise.all(Array.from(parts,fetchPart)).then(async()=>{
-   const buf=Uint8Array.from(atob(enqueued.get(+key)),c=>c.charCodeAt(0))
-   const data=await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).json()
+   const data=enqueued.get(+key)
    ready.set(key,construct(data,list))
  }).catch(e=>errors.push(key+' '+e.message))
  pending.set(key,done);return done

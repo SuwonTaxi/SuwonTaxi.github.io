@@ -146,9 +146,7 @@
  }
  async function receive(name,payload){
   try{
-    const raw=atob(payload),arr=new Uint8Array(raw.length)
-    for(let i=0;i<arr.length;i++)arr[i]=raw.charCodeAt(i)
-    const src=await new Response(new Blob([arr]).stream().pipeThrough(new DecompressionStream('gzip'))).json()
+    const src=payload
     const load=name==='core'?loadCore(src):loadModel(src)
     const parts=[]
     for(const [key,[pack,ids,x,z,r]]of Object.entries(index))if(name===pack){

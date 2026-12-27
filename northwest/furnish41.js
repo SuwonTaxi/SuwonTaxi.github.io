@@ -62,7 +62,7 @@
    const source=bankRails?bankRails(lines):lines,result=[]
    for(const row of source){
     const repl=data.fences[poly(row)]
-    if(repl){stats.fences++;for(const entry of repl)result.push(entry)}
+    if(repl){stats.fences++;for(const entry of repl){if(openVerge57?.has(row))openVerge57.add(entry);result.push(entry)}}
     else result.push(row)
    }
    window.riverRails40.stats=bankRails?.stats

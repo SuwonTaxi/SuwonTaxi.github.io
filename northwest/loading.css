@@ -1,0 +1,21 @@
+#depart56{position:fixed;inset:0;z-index:2147483600;display:grid;place-items:center;background:radial-gradient(ellipse 55% 75% at 50% 31%,#173444 0%,#0a1926 73%,#08141f 100%);font:15px/1.5 "Malgun Gothic",sans-serif;color:#eef5fb;overflow:auto}
+#depart56[hidden],#depart56 [hidden]{display:none!important}
+#depart56 .welcome56{width:min(600px,86vw);padding:22px 0;text-align:left}
+#depart56 .title56,#depart56 .row56{display:flex;align-items:center;gap:10px;font-weight:700}
+#depart56 .title56{font-size:clamp(17px,4vw,21px);color:#ffcc60;letter-spacing:-.035em}
+#depart56 .title56 svg{width:1.72em;height:auto}
+#depart56 .title56 span{margin-left:auto;font-size:clamp(9px,2.6vw,11px);letter-spacing:.2em}
+#depart56 .skyline56{display:block;width:100%;height:auto;color:#ffcc60;margin:clamp(20px,6vh,40px) auto clamp(14px,3vh,22px)}
+#depart56 .row56{justify-content:space-between;align-items:baseline;line-height:1.3}
+#loadingTitle56{font:inherit;font-size:clamp(24px,6vw,36px);letter-spacing:-.04em;margin:0;color:#eef5fb}
+#percent56{color:#ffcc60;font-size:clamp(22px,5vw,32px);font-variant-numeric:tabular-nums}
+#progress56{height:6px;background:#2e4350;border-radius:6px;overflow:hidden;margin-top:16px}
+#progress56>div{transform-origin:left;transform:scaleX(0);height:100%;background:#ffcc60}
+#loadingState56 p{color:#abc1cf;margin:18px 0 0;font-size:13px}
+@media(max-height:410px){#depart56 .skyline56{max-height:24vh;margin:12px auto}#depart56 .welcome56{padding:12px 0}#loadingState56 p{margin-top:10px}}
+#issue56{padding:12px 0;display:flex;gap:12px;align-items:center;color:#ffac8d;overflow-wrap:anywhere}
+#reload56{padding:8px 15px;flex-shrink:0;color:#162734;background:#ffcb5a;border:0;border-radius:8px;cursor:pointer}
+#fleetDesk37 .show56{background:#ffcd62;color:#101f2e;border-color:#ffcd62;min-height:40px}
+#fleetDesk37 .struct56{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#fleetDesk37 .struct56 b{margin-right:auto}
+#fleetDesk37 .struct56 small{display:block}
