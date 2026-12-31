@@ -44,7 +44,7 @@ function sync(px,pz){
  const items=ready.get(key)
  if(items){
   for(const {id,ids,x,z,r,g}of items){
-   const on=!(id===316509661&&window.startCab37)&&!window.exterior47?.replaces(id,ids)&&Math.hypot(x-px,z-pz)<r+(key[0]==="v"?158:350)
+   const on=id!==302046688&&!(id===316509661&&window.startCab37)&&!window.exterior47?.replaces(id,ids)&&Math.hypot(x-px,z-pz)<r+(key[0]==="v"?158:350)
    if(on)window.exterior47?.augment?.(T,id,g)
    if(on===!!g.parent)continue
    if(on){scene.add(g);status.active.add(id)}else{scene.remove(g);status.active.delete(id)}

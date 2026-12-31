@@ -245,7 +245,7 @@
      find('.s56-top h3').textContent = current.title
      const info = find('dl')
      const facts = taxi && b ?
-       [['게임 연료',b.code === 'K015' ? 'LPG' : '휘발유'], ['연비', b.km + ' km/L'], ['정원', b.seats+'명'], ['조향',b.t], ['승차감',b.comfort]] :
+       [['게임 연료',b.code === 'K015' ? 'LPG' : '휘발유'], ['연비', b.km + ' km/L'], ['조향',b.t], ['승차감',b.comfort]] :
        [['길이',d.length+' m'],['너비',d.width+' m'],['높이',d.height+' m'],['축간거리',d.wheelbase+' m']]
      info.replaceChildren()
      for (const [label, value] of facts) {
@@ -324,7 +324,7 @@
        const row = node('button'), text = node('span')
        row.dataset.car = item.id
        const sub = taxi ? item.tier+'단계 · '+ (item.base ?
-         (item.base.code === 'K015' ? 'LPG' : '휘발유')+' · '+item.base.seats+'명' : '택시') :
+         (item.base.code === 'K015' ? 'LPG' : '휘발유') : '택시') :
          item.colors.join(' / ')
        text.append(node('strong',item.title),node('small',starter && item.base ? item.base.desc : sub))
        const status = taxi ? starter ? '무료' : item.id === selected ? '운행 중' :

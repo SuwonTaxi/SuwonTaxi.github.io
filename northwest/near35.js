@@ -1219,6 +1219,7 @@ function decode35(row,parts){
   const mesh=new T.Mesh(g,m);mesh.receiveShadow=true;group.add(mesh)
  }
  if(row.key==='retail232'&&row.ids[0]===17555)retail232Exterior57(group)
+ if(row.key==='res8'||row.key==='res9')shopfront114(group,row.key,0)
  return group
 }
 window.arrive35=(key,parts)=>{
@@ -1272,4 +1273,100 @@ function setup35(){
   if(q.tiles.includes(undefined)){failed35.add(q.key);continue}
   for(const k of q.tiles){if(!lookup35.has(k))lookup35.set(k,[]);lookup35.get(k).push(q)}
  }
+}
+
+// Two commercial levels, approximate bays, original category signs, no photo or brand assets.
+// Local axes come from each mapped wall, not from a rectangle spanning the car entrances.
+function shopfront114(block,group,lod){
+ const eight=group==='res8',towers=eight?[17660,17661,17662]:[17658,17659]
+ const cube=new T.BoxGeometry(1,1,1),U=cube.attributes,vertices=[],normals=[],colors=[],indices=[]
+ const planes=[],norm=[],uv=[],ink=new T.Color()
+ const atlas=document.createElement('canvas')
+ atlas.width=1024;atlas.height=1024
+ const ac=atlas.getContext('2d'),titles=['베이커리','안경','커피','생활용품','약국','분식','치과의원','음악교실','미술학원','서점','스포츠','영어교실','공방','내과의원','문구','꽃집']
+ const signColors=['#76503c','#1a484f','#303640','#304158','#13665b','#7b4437','#3b5866','#765236']
+ for(let j=0;j<16;j++){
+  const u=(j%2)*512,v=(j>>1)*128
+  ac.fillStyle=signColors[j%8];ac.fillRect(u,v,512,128)
+  ac.fillStyle='#f8f4e5';ac.fillRect(u+23,v+30,6,68)
+  ac.textAlign='center';ac.font='bold 64px "Malgun Gothic",sans-serif';ac.fillText(titles[j],u+260,v+85)
+ }
+ let bays=0
+ for(const index of towers){
+  const ring=D.buildings[index][0]
+  let area=0;for(let i=1;i<ring.length;i++)area+=ring[i-1][0]*ring[i][1]-ring[i-1][1]*ring[i][0]
+  for(let i=1;i<ring.length;i++){
+   const p=ring[i-1],end=ring[i],l=Math.hypot(p[0]-end[0],p[1]-end[1])
+   if(l<6.1)continue
+   const dx=(end[0]-p[0])/l,dz=(end[1]-p[1])/l
+   const nx=area<0?-dz:dz,nz=area<0?dx:-dx
+   if(Math.abs(nz)<.52&&!(index===17659&&nx<-.7||index===17662&&nx>.7))continue
+   const point=(a,h,b)=>[p[0]+dx*a+nx*b-block.position.x,h,p[1]+dz*a+nz*b-block.position.z]
+   function box(t,h,depth,w,y,d,col){
+    const start=vertices.length/3
+    ink.setHex(col)
+    for(let n=0;n<U.position.count;n++){
+     const q=U.position,r=U.normal
+     vertices.push(...point(t+q.getX(n)*w,h+q.getY(n)*y,depth+q.getZ(n)*d))
+     normals.push(dx*r.getX(n)+nx*r.getZ(n),r.getY(n),dz*r.getX(n)+nz*r.getZ(n))
+     colors.push(ink.r,ink.g,ink.b)
+    }
+    for(let k=0;k<cube.index.count;k+=3){
+     const a=cube.index.array
+     indices.push(start+a[k],start+a[k+(area<0?1:2)],start+a[k+(area<0?2:1)])
+    }
+   }
+   function sign(a,y,w,h,k){
+    for(const j of [0,1,2,0,2,3]){
+     let r=+(j===1||j===2),up=+(j>1)
+     planes.push(...point(a+(r-.5)*w,y+(up-.5)*h,.38))
+     norm.push(nx,0,nz);uv.push(((k%2)*512+6+500*r)/1024,1-((k>>1)*128+5+118*(1-up))/1024)
+    }
+   }
+   const n=Math.max(1,Math.round(l/5.3)),w=(l-.25)/n
+   const stone=eight?0xc8baa6:0xafa99d,base=eight?0x394451:0x424748
+   box(l/2,3.28,-.06,l-.04,6.73,.49,base)
+   box(l/2,6.68,.23,l,.24,.53,stone)
+   box(l/2,3.28,.29,l,.14,.87,0x544d47)
+   box(l/2,3.19,.60,l,.09,.19,stone)
+   box(l/2,.15,.23,l,.32,.38,0x676566)
+   for(let k=0;k<n;k++){
+    const t=.125+(k+.5)*w,idx=(index+i+k)%6
+    const glass=[0x264752,0x3c5b61,0x35545c,0x3c505b,0x38596a,0x304959][idx]
+    for(let f=0;f<2;f++){
+     const h=f?4.75:1.42,y=f?2.48:2.38,b=f?6.26:2.94
+     box(t,h,.207,w-.18,y,.05,glass)
+     box(t-w*.5,h,.30,.22,y+.10,.33,stone)
+     box(t,b,.24,w-.21,.59,.19,base)
+     sign(t,b,Math.min(w-.45,3.35),.56,f?6+(idx+k)%8:idx)
+     if(lod===2)continue
+     for(const j of [-1,0,1])box(t+w*j*.237,h,.259,.055,y,.063,0x8b9696)
+     box(t,h+.68,.252,w-.23,.064,.064,0x93938e)
+     box(t,h+.97,.24,w-.31,.065,.05,0xf7e7bb)
+     if(f===0&&lod===0){
+      box(t-1.1*w*.25,.75,.26,w*.35,.84,.065,idx%2?0xb38e65:0x938977)
+      for(const e of [-1,1])box(t+.118*w+e*.04,1.14,.327,.032,.44,.054,0xc1b7a7)
+      box(t+.118*w,1.24,.282,.042,1.90,.07,0x7f8887)
+      box(t,2.59,.418,w-.30,.108,.62,[0x8c5943,0x395959,0x545353][k%3])
+     }
+    }
+    bays++
+   }
+  }
+ }
+ cube.dispose()
+ const texture=new T.CanvasTexture(atlas);texture.colorSpace=T.SRGBColorSpace;texture.anisotropy=4
+ for(const text of [false,true]){
+  const geo=new T.BufferGeometry()
+  geo.setAttribute('position',new T.Float32BufferAttribute(text?planes:vertices,3))
+  geo.setAttribute('normal',new T.Float32BufferAttribute(text?norm:normals,3))
+  if(text)geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+  else{geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));geo.setIndex(indices)}
+  const mat=text?new T.MeshStandardMaterial({map:texture,side:T.DoubleSide,roughness:.63,emissive:0x252015,emissiveMap:texture}):new T.MeshStandardMaterial({vertexColors:true,roughness:.46,metalness:.21})
+  const o=new T.Mesh(geo,mat)
+  o.name='shops114-'+group+(text?'-letters':'-façade')
+  o.receiveShadow=true;o.castShadow=!text&&lod===0
+  block.add(o)
+ }
+ block.userData.shops114={count:bays,towers}
 }

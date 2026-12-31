@@ -8,22 +8,22 @@ const fuels={K015:'LPG',B027:'휘발유'},defaults={K015:1050,B027:1750}
 const fareNames=['중형 표준','모범·대형승용 기준','게임 예약 정액']
 const capacity=[25,32,40,50,60],lowLevel=.48
 const startingLiters=c=>c.tier===0?.82:.92
-const requirements={4:{pax:4,bags:0},6:{pax:6,bags:0},7:{pax:7,bags:0},8:{pax:2,bags:5}}
-const allows=(c,n)=>!n||!!requirements[n]&&c.seats>=requirements[n].pax&&c.luggage>=requirements[n].bags
-const partyName=n=>n===8?'짐 5개 · 2명':'단체 '+n+'명'
+const requirements={4:{bags:0},6:{bags:0},7:{bags:0},8:{bags:5}}
+const allows=(c,n)=>!n||!!requirements[n]&&c.luggage>=requirements[n].bags
+const partyName=n=>n===8?'짐 5개':'단체 콜'
 const fleet=[
- ['누리 90','중형 세단 · 부드러운 승차',0,100,100,100,8.4,78,4,'동네 병원',2,350,0,0xfbad21,1,1],
- ['마루 S','기본 세단 · 골목 회전',0,104,104,125,9.1,66,3,'골목 장보기',3,400,0,0xffc349,.92,.86],
- ['누리 에코','LPG · 유지비 절감',0,109,112,106,13.3,81,4,'출퇴근',4,700,0,0xacaeb2,1,1],
- ['마루 GT','휘발유 · 정차와 제동',1,126,132,119,11.2,73,4,'역 급행',3,850,0,0xad493a,.98,.95],
- ['하람 H','하이브리드 · 장거리',1,120,123,111,21.4,89,4,'장거리 예약',4,1300,0,0xe6e3db,1.01,1.04],
- ['하람 시티','하이브리드 · 도심 회전',1,136,128,132,19.9,83,4,'도심 투어',4,1400,0,0x1d8793,.97,.939],
- ['비단 L','고급 세단 · 정숙성',1,139,120,95,11.4,97,4,'의전 예약',3,1700,1,0x223044,1.04,1.08],
- ['비단 M','고급 MPV · 제동과 조향',0,112,137,114,8.2,90,6,'가족 여행',6,2200,2,0x4e5964,1.09,1.1],
- ['가온 7','롱바디 · 승객 중심',1,132,128,101,10.1,99,7,'단체 의전',7,3000,2,0x252427,1.1,1.16],
- ['가온 XL','롱밴 · 대형 수하물',1,118,123,95,8.9,93,5,'공항 짐 예약',5,3700,2,0xf1ede1,1.11,1.2]
-].map(([name,desc,gas,a,b,t,km,comfort,seats,call,pax,bonus,kind,color,w,l],id)=>({
- id,name,desc,code:gas?'B027':'K015',a,b,t,km,comfort,seats,call,pax,bonus,kind,color,w,l,cap:capacity[id>>1],luggage:[2,1,3,2,4,2,4,2,3,7][id],bags:id===9?6:0,tier:id>>1,price:costs[id>>1]
+ ['누리 90','중형 세단 · 부드러운 승차',0,100,100,100,8.4,78,'동네 병원',350,0,0xfbad21,1,1],
+ ['마루 S','기본 세단 · 골목 회전',0,104,104,125,9.1,66,'골목 장보기',400,0,0xffc349,.92,.86],
+ ['누리 에코','LPG · 유지비 절감',0,109,112,106,13.3,81,'출퇴근',700,0,0xacaeb2,1,1],
+ ['마루 GT','휘발유 · 정차와 제동',1,126,132,119,11.2,73,'역 급행',850,0,0xad493a,.98,.95],
+ ['하람 H','하이브리드 · 장거리',1,120,123,111,21.4,89,'장거리 예약',1300,0,0xe6e3db,1.01,1.04],
+ ['하람 시티','하이브리드 · 도심 회전',1,136,128,132,19.9,83,'도심 투어',1400,0,0x1d8793,.97,.939],
+ ['비단 L','고급 세단 · 정숙성',1,139,120,95,11.4,97,'의전 예약',1700,1,0x223044,1.04,1.08],
+ ['비단 M','고급 MPV · 제동과 조향',0,112,137,114,8.2,90,'가족 여행',2200,2,0x4e5964,1.09,1.1],
+ ['가온 7','롱바디 · 승객 중심',1,132,128,101,10.1,99,'단체 의전',3000,2,0x252427,1.1,1.16],
+ ['가온 XL','롱밴 · 대형 수하물',1,118,123,95,8.9,93,'공항 짐 예약',3700,2,0xf1ede1,1.11,1.2]
+].map(([name,desc,gas,a,b,t,km,comfort,call,bonus,kind,color,w,l],id)=>({
+ id,name,desc,code:gas?'B027':'K015',a,b,t,km,comfort,call,bonus,kind,color,w,l,cap:capacity[id>>1],luggage:[2,1,3,2,4,2,4,2,3,7][id],bags:id===9?6:0,tier:id>>1,price:costs[id>>1]
 }))
 
 const ledger='suwon.taxi.city37.v1', money=v=>v.toLocaleString('ko-KR')+'원', fixed=(n,d=2)=>n.toFixed(d)
@@ -141,8 +141,8 @@ window.addEventListener('pagehide',persist)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)persist()})
 function board(){
  if(job||dlg.open)return false
- const request=requirements[party]||{pax:current.pax,bags:current.bags}
- job={fare:rules.rate(current.kind,seconds,1),slow:0,units:0,metres:0,lastV:0,strain:0,extra:offer&&allows(current,party)&&current.seats>=request.pax&&current.luggage>=request.bags}
+ const request=requirements[party]||{bags:current.bags}
+ job={fare:rules.rate(current.kind,seconds,1),slow:0,units:0,metres:0,lastV:0,strain:0,extra:offer&&allows(current,party)&&current.luggage>=request.bags}
  receipt='';commit();return true
 }
 function tick(dt,m,kph){
@@ -446,15 +446,15 @@ function garage(){
   const isOwned=owned.has(c.id),isSelected=current===c
   const label=isSelected?'현재 운행 중':isOwned?(c.id<2?'무료 선택':'교체하기'):cash<c.price?money(c.price-cash)+' 부족':money(c.price)+' 구매 · 교체'
   return '<article class="'+(isSelected?'current':'')+'"><div class="card"><div><h2><span class="dot" style="background:#'+tint56(c)+'"></span>'+c.name+'</h2><small>'+c.desc+'</small></div><canvas width="252" height="140" data-id="'+c.id+'" aria-label="'+c.name+' 시제품 회전 미리보기"></canvas></div>'+
-    '<div class="stat">'+stat(fuels[c.code],c.cap+' L')+stat('연비',c.km+' km/L')+stat('가득 주유 시',Math.round(c.cap*c.km)+' km')+stat('가속',c.a)+stat('제동',c.b)+stat('조향',c.t)+stat('승차감',c.comfort)+stat('정원',c.seats+'명')+stat('적재',c.luggage+'개')+'</div>'+
+    '<div class="stat">'+stat(fuels[c.code],c.cap+' L')+stat('연비',c.km+' km/L')+stat('가득 주유 시',Math.round(c.cap*c.km)+' km')+stat('가속',c.a)+stat('제동',c.b)+stat('조향',c.t)+stat('승차감',c.comfort)+stat('적재',c.luggage+'개')+'</div>'+
     '<small>'+fareNames[c.kind]+' · 전용 콜 '+c.call+'<br>'+(isOwned?'보유 중 · 잔량 ':'인도 시 ')+fixed(tanks[c.id])+' L</small>'+
     action('car'+c.id,label,isSelected||locked||(!isOwned&&cash<c.price),'buy')+'</article>'
  }).join('')
  return heading56(locked)+'<div class="flex">'+tiers.map((label,i)=>chip('tier'+i,label,tier===i)).join('')+'</div>'+
    '<div class="fleet">'+cards+'</div><small>등급별 성능은 게임 수치입니다.</small>'+
    '<div class="flex">'+action('offer',current.call+' 전용 콜',locked,offer&&!party?'on':'')+
-   Object.keys(requirements).map(n=>action('group'+n,partyName(+n),locked||!allows(current,n),party===+n?'on':'')).join('')+'</div>'+
-   '<p>'+(locked?'빈차로 완전히 정차하면 차량과 콜을 바꿀 수 있습니다.':offer?'다음 운행은 '+(party?partyName(party):current.call)+' 전용 콜입니다. 선택을 해제하면 일반 콜로 돌아갑니다.':'전용 콜에서 승차감과 안전 운전에 따라 보너스를 받습니다.')+'</p>'
+   [party===6||party===7?party:4,8].map(n=>action('group'+n,partyName(+n),locked||!allows(current,n),party===+n?'on':'')).join('')+'</div>'+
+   '<p>'+(locked?'빈차로 완전히 정차하면 차량과 콜을 바꿀 수 있습니다.':offer?'다음 운행은 '+(party===8?'짐 5개 콜':party?'단체 콜':current.call+' 전용 콜')+'입니다. 선택을 해제하면 일반 콜로 돌아갑니다.':'전용 콜에서 승차감과 안전 운전에 따라 보너스를 받습니다.')+'</p>'
 }
 function directory93(){
  const sorted=stations.slice().sort((a,b)=>Math.hypot(x-a.entry[0],z-a.entry[1])-Math.hypot(x-b.entry[0],z-b.entry[1]))

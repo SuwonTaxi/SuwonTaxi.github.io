@@ -166,13 +166,20 @@ const build78=(title,cr,cd)=>{
   ring.forEach((a,i)=>sheet(a,ring[(i+1)%ring.length],lo,hi,col))
  }
  const local=([x,z])=>[X*(x-o.x)+Z*(z-o.z),Z*(x-o.x)-X*(z-o.z)]
+ const boards114=new Map()
  function sign(kr,en,back='#183554',ink='#ffffff'){
-  return art(1024,256,c=>{
+  const key=JSON.stringify([kr,en,back,ink])
+  if(boards114.has(key)){
+    if(window.static114)window.static114.signs++
+    return boards114.get(key)
+  }
+  const artwork=art(1024,256,c=>{
    if(back){c.fillStyle=back;c.fillRect(0,0,1024,256)}
    c.fillStyle=ink;c.shadowColor='rgba(0,0,0,.65)';c.shadowBlur=5;c.shadowOffsetY=5
    c.font='bold '+(en?'152':'196')+'px "Malgun Gothic"';c.fillText(kr,512,en?84:123,960)
    if(en){c.font='bold 58px Arial';c.fillText(en,512,213,980)}
   },{sign:true})
+  boards114.set(key,artwork);return artwork
  }
  const paving=art(1024,1024,c=>{
   for(let i=0;i<8;i++)for(let j=0;j<16;j++){
@@ -2849,17 +2856,18 @@ function screen37(w,h,mw,mh,x,y,z){
 }
 const gauges=screen37(960,320,.474,.158,0,-.254,-.705)
 const meter=screen37(600,266,.276,.122,.428,-.23,-.716)
-let prevPanel=''
+let speed123,gear123,fare123,board123,text123,receipt123
 function lettering(q,t,x,y,size,color='#f8fbff'){
  q.font='bold '+size+'px "Segoe UI","Malgun Gothic",sans-serif';q.fillStyle=color;q.fillText(t,x,y)
 }
 function instruments(v){
  const state37=econ37.state(),onboard=state37.aboard,fare=state37.fare
  const text=detour?'주유 안내':job?job.to.label:'자유주행'
- const speed=round(abs(v)*3.6),state=[speed,fare,onboard,text,v<0].join()
- if(state===prevPanel)return
- prevPanel=state
- let q=gauges.q
+ const speed=round(abs(v)*3.6),reverse=v<-.1
+ // The two canvases have independent inputs and texture lifetimes.
+ if(speed123!==speed||gear123!==reverse){
+ speed123=speed;gear123=reverse
+ const q=gauges.q
  q.fillStyle='#07121e';q.fillRect(0,0,960,320)
  for(let i of [0,1]){
   const cx=i?738:222,cy=159
@@ -2883,7 +2891,10 @@ function instruments(v){
  lettering(q,speed,480,76,81)
  lettering(q,'km/h',480,132,22,'#99c6d8')
  gauges.map.needsUpdate=true
- q=meter.q;q.fillStyle='#101d29';q.fillRect(0,0,600,266)
+ }
+ if(fare123===fare&&board123===onboard&&text123===text&&receipt123===receipt.open)return
+ fare123=fare;board123=onboard;text123=text;receipt123=receipt.open
+ const q=meter.q;q.fillStyle='#101d29';q.fillRect(0,0,600,266)
  q.fillStyle=onboard?'#126758':'#a33a2e';q.fillRect(14,15,158,68)
  lettering(q,receipt.open?'정산':onboard?'운행':'빈차',94,47,39)
  lettering(q,text,381,48,Math.min(40,345/text.length))
@@ -2962,7 +2973,7 @@ cabLight.position.set(-.11,.16,-.14);cabin.add(cabLight)
        a.shell.position.set(s*(.491*frustum*cam.aspect-width*.55)+depth*cabin.matrix.elements[8],.031+frustum*.067,-depth)
        a.shell.scale.set(-s*width,width,width)
        const pixels=[224,304,416][q]
-       a.rt.setSize(pixels,Math.round(pixels/2.08))
+       window.look113.side(a.rt,q)
        a.stamp=-Infinity
      }
    }
@@ -2990,7 +3001,7 @@ cabLight.position.set(-.11,.16,-.14);cabin.add(cabLight)
      // Scale the camera-centred sky dome into the short mirror frustum only for this pass.
      const skyScale=sky.scale.x
      try {
-       sky.scale.setScalar(.225)
+       sky.scale.setScalar(.225);sky.updateMatrixWorld(true)
        cabin.visible=false;taxi.visible=true;renderer.shadowMap.autoUpdate=false
        if(initial){
          for(const wing of list){renderView(wing,rise);wing.stamp=now}
@@ -2999,7 +3010,7 @@ cabLight.position.set(-.11,.16,-.14);cabin.add(cabLight)
          renderView(a,rise);a.stamp=now;sideIndex=1-sideIndex
        }
      }finally{
-       sky.scale.setScalar(skyScale)
+       sky.scale.setScalar(skyScale);sky.updateMatrixWorld(true)
        renderer.setRenderTarget(target);renderer.shadowMap.autoUpdate=shadow
        taxi.visible=wasTaxi;cabin.visible=wasCabin
      }
@@ -3050,6 +3061,7 @@ cabLight.position.set(-.11,.16,-.14);cabin.add(cabLight)
    cabin.matrixWorldNeedsUpdate=true
    show77(false);mapTime77=-100
  }
+ let chartCell123,roads123
  function redraw77(){
    const ctx=$('chart77').getContext('2d',{willReadFrequently:true})
    const C=cos(yaw),S=sin(yaw),scale=2.0,ox=340,oy=308
@@ -3059,10 +3071,13 @@ cabLight.position.set(-.11,.16,-.14);cabin.add(cabLight)
    ctx.save();ctx.translate(ox,oy);ctx.scale(scale,scale);ctx.rotate(-yaw);ctx.translate(-x,-z)
    ctx.lineCap='round';ctx.lineJoin='round'
    NW.minimap(ctx,x,z)
-   const seen=new Set(),roads=[],names=new Map()
-   for(let u=-3;u<=3;u++)for(let v=-3;v<=3;v++)for(const id of index.get(key2(x,z)+4000*u+v)||[]){
-     if(seen.has(id))continue
-     seen.add(id)
+   const bucket123=key2(x,z),roads=[],names=new Map()
+   if(chartCell123!==bucket123){
+    const seen=new Set()
+    for(let u=-3;u<=3;u++)for(let v=-3;v<=3;v++)for(const id of index.get(bucket123+4000*u+v)||[])seen.add(id)
+    roads123=Array.from(seen);chartCell123=bucket123
+   }
+   for(const id of roads123){
      const e=segments[id],r=R[e.i]
      if(!r[7]||Math.abs(e.a[2]-y)>4)continue
      roads.push([e,r])
@@ -3117,7 +3132,7 @@ cabLight.position.set(-.11,.16,-.14);cabin.add(cabLight)
    ctx.fillStyle='#008dff';ctx.strokeStyle='white';ctx.lineWidth=6;ctx.stroke();ctx.fill()
  }
  function update77(stat,icon,fare){
-   wings77.draw(mirrorRise77)
+   
    document.body.classList.toggle('metering77',!!stat.aboard)
    if(!active77)return
    const turn=nav&&nav.turn&&nav.remaining>=38&&!nav.wrong
@@ -3336,7 +3351,7 @@ cabLight.position.set(-.11,.16,-.14);cabin.add(cabLight)
   if(clock-zoneSince>.58||here===zone){zone=here;lastRoad=$('road').textContent}
   label('name',zone);label('road',lastRoad)
   const stat=econ37.state()
-  nav=checkNav();routeView();mini();light()
+  nav=checkNav();routeView();if(!(inside&&landscape77.matches))mini();light();window.look113.light(stat.seconds/3600,snow)
   calls57.sync()
   let close=nearGoal(),turn=nav?.turn||0
   let task='자유주행',hint='Enter 다음 콜',text='',icon='n',amount='M 지도'
@@ -3412,6 +3427,6 @@ cabLight.position.set(-.11,.16,-.14);cabin.add(cabLight)
  jump={x,y,z,yaw,edge}
  if(curr&&!test&&job?.from?.node!==4969500882)notice('W 가속　·　Space 정차　·　M 운행 지도',6.5)
 
- return {...(test?{wings77}:{}),notice,tick,camera,draw,blocked,planner,begin,make,by,lodges,free,checkNav,park,replan,recommence,
+ return {drawSide114(){wings77.draw(mirrorRise77)},...(test?{wings77}:{}),notice,tick,camera,draw,blocked,planner,begin,make,by,lodges,free,checkNav,park,replan,recommence,
     get phone(){return calls57.state()},get status(){return {board,job,goal,wait,nav,detour}},get time(){return clock}}
 }

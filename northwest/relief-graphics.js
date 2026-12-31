@@ -338,7 +338,89 @@ window.ReliefGraphics55=(()=>{
   // WebGL frustum tests happen before the custom vertex stage. Bound the extra
   // displacement using nearby terrain cells, not the city's highest mountain.
   const padded=new WeakMap(),center=new T.Vector3()
+
+  const bounds113=new WeakMap(),inv113=new T.Matrix3(),up113=new T.Vector3()
+  const stat113=counters.bounds113={station:0,actors:0,scans:0,reused:0}
+  function shifted113(o){
+   let row=bounds113.get(o)
+   if(row===false)return false
+   const g=o.geometry,world=o.matrixWorld
+   if(!row||row.geometry!==g){
+    let actor=false,station=false,fixed114=false
+    if(o.isMesh&&!o.isInstancedMesh&&!o.isBatchedMesh&&!o.morphTargetInfluences){
+     for(let p=o;p&&p!==scene;p=p.parent){
+      if(p.userData?.parcel90!=null||p.userData?.unit60!=null||
+         p.name?.startsWith('service93-')||p.name?.startsWith('Exterior82 ')){
+        fixed114=true;break
+      }
+      if(p.name?.startsWith('adult74-')){actor=true;break}
+      if(p.name==='수원역 택시승강장'||p.name==='수원역 환승센터 · 2층 버스 순환로'){station=true;break}
+     }
+    }
+    if((!actor&&!station&&!fixed114)||(!actor&&o.isSkinnedMesh)||o.material?.isShaderMaterial){
+     bounds113.set(o,false);return false
+    }
+    if(!g.boundingSphere)g.computeBoundingSphere()
+    if(!g.boundingSphere||!Number.isFinite(g.boundingSphere.radius))return false
+    const sphere=g.boundingSphere.clone()
+    if(fixed114){
+     const e=world.elements,dot=(i,j)=>e[i]*e[j]+e[i+1]*e[j+1]+e[i+2]*e[j+2]
+     const xy=Math.abs(dot(0,4)),xz=Math.abs(dot(0,8)),yz=Math.abs(dot(4,8))
+     const upper=Math.max(dot(0,0)+xy+xz,dot(4,4)+xy+yz,dot(8,8)+xz+yz)
+     const maxScale=world.getMaxScaleOnAxis()
+     if(maxScale>0)sphere.radius*=Math.max(1,Math.sqrt(upper)/maxScale)
+    }
+    // NPC's root already contains all world-space moves, including flight.
+    // Cover the full local body, wheel rotation, steps and both tandem riders
+    // together, not merely one part's bind-pose vertices.
+    if(actor){
+     const hip=new T.Vector3(0,.95,0)
+     sphere.radius=Math.max(4.5,sphere.radius+sphere.center.distanceTo(hip))
+     sphere.center.copy(hip)
+    }
+    let anchorLo=Infinity,anchorHi=-Infinity
+    const attr=g.attributes.anchorRel55
+    if(attr)for(let i=0;i<attr.count;i++)if(attr.getY(i)>0){
+     anchorLo=Math.min(anchorLo,attr.getX(i));anchorHi=Math.max(anchorHi,attr.getX(i))
+    }
+    row={geometry:g,sphere,anchorLo,anchorHi,x:Infinity,z:Infinity,scale:0,shift:0,pad:0}
+    bounds113.set(o,row)
+    o.boundingSphere=sphere.clone()
+    if(fixed114)stat113.fixed114=(stat113.fixed114||0)+1
+    else stat113[actor?'actors':'station']++
+   }
+   center.copy(row.sphere.center).applyMatrix4(world)
+   const scale=world.getMaxScaleOnAxis(),e=world.elements
+   if(!(scale>.00001)){o.boundingSphere.copy(row.sphere);o.boundingSphere.radius=Infinity;return true}
+   if(Math.abs(row.x-center.x)>=8||Math.abs(row.z-center.z)>=8||scale!==row.scale){
+    row.x=center.x;row.z=center.z;row.scale=scale
+    // A triangular interpolation and an anchor blend are both convex. Every
+    // possible elevation therefore lies within this inclusive min/max range.
+    const r=row.sphere.radius*scale+9
+    const a=limit(Math.floor((row.x-r-x0)/step),nx-1),b=limit(Math.ceil((row.x+r-x0)/step),nx-1)
+    const c=limit(Math.floor((row.z-r-z0)/step),nz-1),d=limit(Math.ceil((row.z+r-z0)/step),nz-1)
+    let lo=row.anchorLo,hi=row.anchorHi
+    for(let j=c;j<=d;j++)for(let i=a;i<=b;i++){
+     const v=values[j*nx+i];lo=Math.min(lo,v);hi=Math.max(hi,v)
+    }
+    row.shift=(lo+hi)*.5;row.pad=(hi-lo)*.5+.20
+    stat113.scans++
+   }else stat113.reused++
+   // Re-evaluate the inverse displacement even when the XY grid window did
+   // not change: e.g. a bicycle banks or a person pitches during a fall.
+   const out=o.boundingSphere
+   out.center.copy(row.sphere.center)
+   out.radius=row.sphere.radius+row.pad/scale
+   if(e[4]===0&&e[6]===0&&Math.abs(e[5])>1e-6)out.center.y+=row.shift/e[5]
+   else{
+    inv113.setFromMatrix4(world)
+    if(Math.abs(inv113.determinant())<1e-10)out.radius+=Math.abs(row.shift)/scale
+    else out.center.add(up113.set(0,row.shift,0).applyMatrix3(inv113.invert()))
+   }
+   return true
+  }
   function bound(o){
+   if(o.frustumCulled&&shifted113(o))return
    if(!o.frustumCulled)return
    const obj=o.isInstancedMesh?o:o.geometry
    let row=padded.get(o)
@@ -371,6 +453,7 @@ window.ReliefGraphics55=(()=>{
     patch(o.material)
     if(!objects.has(o)){
      objects.add(o);counters.processed++
+     window.look113?.visit(o)
      if(o.castShadow){
       if(!o.customDepthMaterial)o.customDepthMaterial=shadow
       else patch(o.customDepthMaterial)
@@ -433,11 +516,15 @@ window.ReliefGraphics55=(()=>{
    // Let Three cull their smaller frusta without dropping and rebuilding the main grid.
    const mirror=c!==cam&&(c.far===152||c.far===825)&&c.far<=cam.far&&
      Math.abs(c.position.x-cam.position.x)<6&&Math.abs(c.position.z-cam.position.z)<6
+   if(scene.batch114&&(mirror||c===cam)){
+    if(scene.batch114===2)return
+    scene.batch114=2
+   }
    draw(mirror?cam:c)
    for(const o of scene.children){
     if(o.fixed108===2){counters.fixed108.visits++;continue}
     visit(o)
-    if(o.fixed108===1&&o.visible)remember108(o)
+    if(o.fixed108===1&&o.visible){o.fold123?.(o);remember108(o)}
    }
   }
   scene.userData.relief55=counters

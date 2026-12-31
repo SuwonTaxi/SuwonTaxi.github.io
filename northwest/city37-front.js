@@ -221,6 +221,9 @@ function cutWell(q){
 
 for(const q of list){
  const g=new T.Group();g.name='R34-'+q.key;g.rotation.y=Math.atan2(...q.f);g.position.set(q.c[0],0,q.c[1]);g.visible=false;
+ // Hwaseomun115. Frontage 53 only. Compress depth about the existing
+ // wall at local z=-0.256 m. Keep the width, upper trim and pavement.
+ if(q.key==='53'&&q.osm===769402418){g.scale.z=.48;g.translateZ(-.256*(1-g.scale.z))}
  root.add(g);meshes.set(q.key,g);
  if(q.solid)addSolid04(q.solid,[],-.18,13,'r34-'+q.key);
  finishStreet(q,g);
@@ -279,7 +282,22 @@ async function load(key,encoded){
   if(q.id===44){
     // Keep only the archival third and fourth storeys. Current entrance remains separate.
     const north=key==='44n',lo=north?3.10:3.78;
-    const plane=new T.Plane(new T.Vector3(0,1,0),-8.286);
+    // The vertex shader adds Relief55 before Three evaluates the world plane.
+    // The shell, cornice and both pieces share one datum. Never mutate the
+    // street's shared instancing cube or the basis of other addresses.
+    const elevation114=window.Relief55.y(q.c[0],q.c[1]);
+    let cube114;
+    const anchor114=o=>{
+      if(!o.isMesh)return;
+      if(o.geometry===CUBE)o.geometry=(cube114??=CUBE.clone());
+      const geo=o.geometry;
+      if(geo.attributes.anchorRel55)return;
+      const a=new Float32Array(geo.attributes.position.count*2);
+      for(let i=0;i<a.length;i+=2){a[i]=elevation114;a[i+1]=3.6}
+      geo.setAttribute('anchorRel55',new T.BufferAttribute(a,2));
+    };
+    g.traverse(anchor114);m.traverse(anchor114);
+    const plane=new T.Plane(new T.Vector3(0,1,0),-(8.286+elevation114));
     renderer.localClippingEnabled=true;
     const sy=(16.01-8.286)/((north?9.30:11.406)-lo);
     m.scale.set(north?1.434:.674,sy,north?.55:.62);
