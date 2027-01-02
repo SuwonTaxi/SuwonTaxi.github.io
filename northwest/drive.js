@@ -7530,7 +7530,7 @@ const packs106=(()=>{
    let w=workers.find(a=>!a.busy)
    if(!w){
     if(workers.length>=(mobile107.lean?1:2))return
-    w=new Worker(new URL('../decode106.js?v=9ff17ee5b573',root))
+    w=new Worker(new URL('../decode106.js?v=71ddc81ae39d',root))
     workers.push(w)
     w.onmessage=e=>{
      const t=w.busy
@@ -7539,7 +7539,7 @@ const packs106=(()=>{
      w.busy=null
      if(!t.signal?.aborted){
       if(e.data.error)t.reject(Error(e.data.error))
-      else{stats.done++;t.resolve(e.data.buf)}
+      else{if(!t.format)stats.done++;t.resolve(e.data.buf)}
      }
      pump()
     }
@@ -7548,8 +7548,17 @@ const packs106=(()=>{
     }
    }
    jobs.shift();w.busy=task;task.worker=w;stats.requests++
-   w.postMessage({id:task.id,blob:preload108.get(task.file),bytes:task.bytes})
+   w.postMessage({id:task.id,blob:preload108.get(task.file),bytes:task.bytes,format:task.format})
   }
+ }
+ // Decode each group once per active batch using the existing bounded
+ // facility workers. Slices are handed to the original GLB reader unchanged.
+ function inflate(file,blob){
+  const format=preload108.format(file)
+  if(!format)return new Response(blob.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+  return new Promise((resolve,reject)=>{
+   jobs.push({id:++serial,file,bytes:format[1],format,resolve,reject});pump()
+  })
  }
  async function read(url,signal){
   const key=url.pathname.split('/').slice(-2).join('/'),entry=records[key]
@@ -7574,7 +7583,7 @@ const packs106=(()=>{
   let pack=pool.get(file)
   if(!pack){
    stats.requests++
-   pack={remaining:refs.get(file),data:new Response(preload108.get(file).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}
+   pack={remaining:refs.get(file),data:inflate(file,preload108.get(file))}
    pool.set(file,pack)
   }else stats.shared++
   try{
@@ -7584,7 +7593,7 @@ const packs106=(()=>{
    return raw.slice(offset,offset+bytes)
   }finally{if(!--pack.remaining)pool.delete(file)}
  }
- return {read,stats,get cache(){return pool.size}}
+ return {read,inflate,stats,get cache(){return pool.size}}
 })()
 
 // Full detail is unchanged. Keep collision and ownership tables permanently
@@ -7601,7 +7610,7 @@ const facade107=window.facade107=(()=>{
     data=Promise.resolve(preload108.get(file))
     compressed.set(file,data)
    }
-   promise=data.then(b=>new Response(b.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())
+   promise=data.then(blob=>packs106.inflate(file,blob))
    hot.set(file,promise)
    while(hot.size>4)hot.delete(hot.keys().next().value)
   }else{hot.delete(file);hot.set(file,promise)}
@@ -27916,7 +27925,7 @@ window.visual74=(()=>{
   async function worker(){
    while(jobs.length){
     const key=jobs.shift(),id=key.slice(0,3)
-    const src=new URL('models/'+id+'/'+key+'.gltf',url).href
+    const src=new URL('models/'+id+'/'+key+'.gltf?v=f0304fed8620',url).href
     const g=await loader.loadAsync(src)
     const skins=new Set()
     g.scene.traverse(o=>{

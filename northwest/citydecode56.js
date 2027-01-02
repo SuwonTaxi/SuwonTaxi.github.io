@@ -7,6 +7,21 @@ const bytes=s=>{
  for(let i=0;i<a.length;i++)a[i]=text.charCodeAt(i)
  return a
 }
+// SHP1 shells retain original position bits and unsigned index differences.
+// Keep four independently transferable buffers, as in the previous JSON format.
+function shell133(buffer){
+ const view=new DataView(buffer)
+ if(view.getUint32(0,true)!==0x31504853)throw Error('Unknown shell payload')
+ const positionBytes=view.getUint32(4,true), indexBytes=view.getUint32(8,true)
+ const n=positionBytes/12, u=12+positionBytes+indexBytes
+ if(!Number.isInteger(n)||indexBytes%4||u+6*n>=buffer.byteLength)throw Error('Invalid shell dimensions')
+ const lanes=new Uint32Array(buffer,12,n*3),xyz=new Uint32Array(n*3)
+ for(let j=0,k=0;j<n;j++){xyz[k++]=lanes[j];xyz[k++]=lanes[j+n];xyz[k++]=lanes[j+2*n]}
+ const i=new Uint32Array(buffer,12+positionBytes,indexBytes/4).slice()
+ for(let j=1;j<i.length;j++)i[j]+=i[j-1]
+ return {p:new Float32Array(xyz.buffer),n:new Int8Array(buffer,u,n*3).slice(),c:new Uint8Array(buffer,u+3*n,n*3).slice(),i,
+  m:JSON.parse(new TextDecoder().decode(new Uint8Array(buffer,u+6*n)))}
+}
 function rearrange(kind,p,transfer){
  const add=t=>{transfer.push(t.buffer);return t}
  const decode=(s,type=Uint8Array)=>add(new type(bytes(s).buffer))
@@ -30,8 +45,7 @@ function rearrange(kind,p,transfer){
     }
   }break
  case 'shell':
-  p.p=decode(p.p,Float32Array);p.i=decode(p.i,Uint32Array)
-  p.n=decode(p.n,Int8Array);p.c=decode(p.c)
+  add(p.p);add(p.i);add(p.n);add(p.c)
   break
  case 'blocks':
    for(const row of p.chunks){row.data=decode(row.data);row.indices=decode(row.indices)}
@@ -60,7 +74,7 @@ self.onmessage=async({data:{url,entries,size}})=>{
    name=path
    const stream=blob.slice(offset,offset+=length).stream().pipeThrough(new DecompressionStream('gzip'))
    const body=new Response(stream)
-   const p=await (['delta','facade','street'].includes(kind)?body.arrayBuffer():body.json())
+   const p=kind==='shell'?shell133(await body.arrayBuffer()):await (['delta','facade','street'].includes(kind)?body.arrayBuffer():body.json())
    const transfer=[]
    rearrange(kind,p,transfer)
    postMessage({path,kind,key,p,length},transfer)

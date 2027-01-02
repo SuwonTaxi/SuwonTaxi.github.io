@@ -7,7 +7,7 @@ onmessage = async ({data:[path,expected,lean]}) => {
   let buffer
   for(let attempt=0;attempt<3;attempt++){
    try{
-    const res=await fetch(path,{cache:attempt?'reload':'default'})
+    const res=await fetch(path,{cache:attempt?'reload':'force-cache'})
     if(!res.ok)throw Error('HTTP '+res.status)
     buffer=await res.arrayBuffer()
     if(buffer.byteLength!==expected)throw Error('차량 데이터 크기 불일치')
